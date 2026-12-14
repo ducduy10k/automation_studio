@@ -1,0 +1,37 @@
+{
+  "sample-search-input": {
+    "id": "sample-search-input",
+    "name": "Sample Search Input",
+    "type": "web",
+    "folderPath": "Web",
+    "locators": [
+      {
+        "strategy": "cssSelector",
+        "value": "input[name=\"q\"]",
+        "priority": 1
+      },
+      {
+        "strategy": "xpath",
+        "value": "//input[@name=\"q\"]",
+        "priority": 0
+      }
+    ],
+    "properties": {},
+    "description": "Search input on the example search page."
+  },
+  "search-button": {
+    "id": "search-button",
+    "name": "Search Button",
+    "type": "web",
+    "folderPath": "Web",
+    "locators": [
+      {
+        "strategy": "cssSelector",
+        "value": "button[type=\"submit\"]",
+        "priority": 1
+      }
+    ],
+    "properties": {},
+    "description": "Search submit button."
+  }
+}

@@ -1,0 +1,13 @@
+name: jwt_plugin
+description: A sample Automation Studio plugin for JWT handling.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  # This plugin does not require external packages for decoding JWTs.
+
+dev_dependencies:
+  lints: ^5.0.0

@@ -1,0 +1,65 @@
+{
+  "id": "example.jwt",
+  "name": "JWT Plugin",
+  "version": "1.0.0",
+  "type": "dart",
+  "description": "Decode and inspect JWT tokens without external dependencies.",
+  "author": "Automation Studio",
+  "entryPoint": "bin/main.dart",
+  "keywords": [
+    {
+      "id": "Jwt.decode",
+      "displayName": "Decode JWT",
+      "category": "Jwt",
+      "description": "Decodes a JWT token and returns its header and payload.",
+      "parameters": [
+        {
+          "name": "token",
+          "type": "string",
+          "required": true,
+          "description": "The JWT token string."
+        }
+      ],
+      "returnType": "map",
+      "defaultTimeoutMs": 10000
+    },
+    {
+      "id": "Jwt.isExpired",
+      "displayName": "Is JWT Expired",
+      "category": "Jwt",
+      "description": "Checks whether the JWT token is expired based on the 'exp' claim.",
+      "parameters": [
+        {
+          "name": "token",
+          "type": "string",
+          "required": true,
+          "description": "The JWT token string."
+        }
+      ],
+      "returnType": "boolean",
+      "defaultTimeoutMs": 10000
+    },
+    {
+      "id": "Jwt.getClaim",
+      "displayName": "Get JWT Claim",
+      "category": "Jwt",
+      "description": "Returns the value of a specific claim from the JWT payload.",
+      "parameters": [
+        {
+          "name": "token",
+          "type": "string",
+          "required": true,
+          "description": "The JWT token string."
+        },
+        {
+          "name": "claim",
+          "type": "string",
+          "required": true,
+          "description": "The claim name to retrieve."
+        }
+      ],
+      "returnType": "string",
+      "defaultTimeoutMs": 10000
+    }
+  ]
+}
