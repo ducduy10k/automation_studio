@@ -63,8 +63,7 @@ class _TreeItem {
 }
 
 class _ProjectTree extends ConsumerStatefulWidget {
-  const _ProjectTree(
-      {required this.projectPath, required this.projectName, super.key});
+  const _ProjectTree({required this.projectPath, required this.projectName, super.key});
 
   final String projectPath;
   final String projectName;
@@ -102,13 +101,11 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
 
   @override
   Widget build(BuildContext context) {
-    final visiblePaths = _searchQuery.isEmpty
-        ? null
-        : _computeVisiblePaths(
-            widget.projectPath,
-            widget.projectName,
-            false,
-          );
+    final visiblePaths = _searchQuery.isEmpty ? null : _computeVisiblePaths(
+          widget.projectPath,
+          widget.projectName,
+          false,
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,11 +193,9 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     });
   }
 
-  String _configNodePath(String projectPath) =>
-      p.join(projectPath, '__config__');
+  String _configNodePath(String projectPath) => p.join(projectPath, '__config__');
 
-  bool _isConfigFile(String path) =>
-      _configFileNames.contains(p.basename(path));
+  bool _isConfigFile(String path) => _configFileNames.contains(p.basename(path));
 
   Set<String> _collectDirectoryPaths(String path) {
     final result = <String>{};
@@ -286,8 +281,9 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
             onTap: isDirectory
                 ? () => _toggleAndSelect(path)
                 : () => _select(path),
-            onDoubleTap:
-                isDirectory ? null : () => _onOpen(context, path, isVirtual),
+            onDoubleTap: isDirectory
+                ? null
+                : () => _onOpen(context, path, isVirtual),
             child: Container(
               padding: EdgeInsets.only(left: depth * 16.0 + 4, right: 4),
               color: isSelected
@@ -308,9 +304,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                   Icon(
                     isDirectory
                         ? (special?.folderIcon ??
-                            (isVirtual
-                                ? Icons.settings_outlined
-                                : Icons.folder_outlined))
+                            (isVirtual ? Icons.settings_outlined : Icons.folder_outlined))
                         : _fileIcon(path),
                     size: 18,
                     color: isDirectory ? null : _fileColor(path, context),
@@ -435,8 +429,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                 isDirectory: false,
               ))
           .toList();
-      items
-          .sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      items.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       return items;
     }
 
@@ -550,8 +543,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     void close() => entry.remove();
 
     final newType = special?.newItemType ?? _NewItemType.folder;
-    final newLabel =
-        isDirectory && special != null ? 'Tạo ${special.newItemLabel}' : null;
+    final newLabel = isDirectory && special != null ? 'Tạo ${special.newItemLabel}' : null;
 
     entry = OverlayEntry(
       builder: (menuContext) => Stack(
@@ -575,9 +567,43 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (isDirectory &&
-                          (special?.newItemType == _NewItemType.testCase ||
-                              special?.newItemType ==
-                                  _NewItemType.testObject)) ...[
+                          special?.newItemType == _NewItemType.testObject) ...[
+                        _ContextMenuItem(
+                          icon: Icons.create_new_folder_outlined,
+                          label: 'Tạo thư mục',
+                          onTap: () {
+                            close();
+                            _onNewItem(context, path, _NewItemType.folder);
+                          },
+                        ),
+                        _ContextMenuItem(
+                          icon: Icons.web_outlined,
+                          label: 'Tạo WebObject',
+                          onTap: () {
+                            close();
+                            _onNewItem(
+                              context,
+                              path,
+                              _NewItemType.testObject,
+                              objectType: TestObjectType.web,
+                            );
+                          },
+                        ),
+                        _ContextMenuItem(
+                          icon: Icons.phone_android_outlined,
+                          label: 'Tạo Mobile object',
+                          onTap: () {
+                            close();
+                            _onNewItem(
+                              context,
+                              path,
+                              _NewItemType.testObject,
+                              objectType: TestObjectType.mobile,
+                            );
+                          },
+                        ),
+                      ] else if (isDirectory &&
+                          special?.newItemType == _NewItemType.testCase) ...[
                         _ContextMenuItem(
                           icon: Icons.create_new_folder_outlined,
                           label: 'Tạo thư mục',
@@ -615,8 +641,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                             ),
                           const Divider(),
                         ],
-                        if (special?.newItemType == _NewItemType.testCase &&
-                            !isDirectory) ...[
+                        if (special?.newItemType == _NewItemType.testCase && !isDirectory) ...[
                           _ContextMenuItem(
                             icon: Icons.play_arrow_outlined,
                             label: 'Chạy test case',
@@ -627,8 +652,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                           ),
                           const Divider(),
                         ],
-                        if (special?.newItemType == _NewItemType.testSuite &&
-                            !isDirectory) ...[
+                        if (special?.newItemType == _NewItemType.testSuite && !isDirectory) ...[
                           _ContextMenuItem(
                             icon: Icons.playlist_play_outlined,
                             label: 'Chạy test suite',
@@ -702,8 +726,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                           },
                         ),
                         const Divider(),
-                        if (special?.newItemType == _NewItemType.testObject &&
-                            !isDirectory)
+                        if (special?.newItemType == _NewItemType.testObject && !isDirectory)
                           _ContextMenuItem(
                             icon: Icons.merge_outlined,
                             label: 'Xem tham chiếu',
@@ -736,8 +759,9 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
   Future<void> _onNewItem(
     BuildContext context,
     String parentPath,
-    _NewItemType type,
-  ) async {
+    _NewItemType type, {
+    TestObjectType? objectType,
+  }) async {
     final label = type == _NewItemType.folder
         ? 'thư mục'
         : _SpecialFolder._all
@@ -772,7 +796,11 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
         ref.read(selectedPaneIndexProvider.notifier).state = 3;
         ref.read(currentTestSuiteProvider.notifier).load(suite);
       case _NewItemType.testObject:
-        final object = await _createTestObject(parentPath, name);
+        final object = await _createTestObject(
+          parentPath,
+          name,
+          objectType ?? TestObjectType.web,
+        );
         if (object == null) return;
         _openTestObjectEditor(object, parentPath);
         setState(() {});
@@ -815,8 +843,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final project = ref.read(currentProjectProvider);
       if (project == null) return;
 
-      final json =
-          jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
+      final json = jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
       final testCase = TestCase.fromJson(json);
 
       await ref.read(objectRepositoryProvider.notifier).loadObjects();
@@ -824,8 +851,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final objectMap = {for (final o in objects) o.id: o};
 
       ExecutionProfile? profile;
-      final profileFile =
-          File(p.join(project.path, 'Profiles', 'default.json'));
+      final profileFile = File(p.join(project.path, 'Profiles', 'default.json'));
       if (await profileFile.exists()) {
         profile = ExecutionProfile.fromJson(
           jsonDecode(await profileFile.readAsString()) as Map<String, dynamic>,
@@ -851,8 +877,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
         builder: (context, close) => InfoBar(
           title: Text(result.success ? 'Chạy thành công' : 'Chạy thất bại'),
           content: Text(result.error?.toString() ?? 'Hoàn thành'),
-          severity:
-              result.success ? InfoBarSeverity.success : InfoBarSeverity.error,
+          severity: result.success ? InfoBarSeverity.success : InfoBarSeverity.error,
           onClose: close,
         ),
       );
@@ -875,8 +900,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final project = ref.read(currentProjectProvider);
       if (project == null) return;
 
-      final suiteJson =
-          jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
+      final suiteJson = jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
       final suite = TestSuite.fromJson(suiteJson);
 
       final testCases = <TestCase>[];
@@ -885,8 +909,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
         await for (final entity in testCasesDir.list(recursive: true)) {
           if (entity is! File || !entity.path.endsWith('.json')) continue;
           try {
-            final tcJson =
-                jsonDecode(await entity.readAsString()) as Map<String, dynamic>;
+            final tcJson = jsonDecode(await entity.readAsString()) as Map<String, dynamic>;
             testCases.add(TestCase.fromJson(tcJson));
           } on Exception {
             // Bỏ qua file lỗi.
@@ -899,8 +922,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final objectMap = {for (final o in objects) o.id: o};
 
       ExecutionProfile? profile;
-      final profileFile =
-          File(p.join(project.path, 'Profiles', 'default.json'));
+      final profileFile = File(p.join(project.path, 'Profiles', 'default.json'));
       if (await profileFile.exists()) {
         profile = ExecutionProfile.fromJson(
           jsonDecode(await profileFile.readAsString()) as Map<String, dynamic>,
@@ -927,9 +949,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
         builder: (context, close) => InfoBar(
           title: const Text('Chạy test suite xong'),
           content: Text('$passed/${results.length} test case thành công'),
-          severity: passed == results.length
-              ? InfoBarSeverity.success
-              : InfoBarSeverity.warning,
+          severity: passed == results.length ? InfoBarSeverity.success : InfoBarSeverity.warning,
           onClose: close,
         ),
       );
@@ -1027,7 +1047,11 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     }
   }
 
-  Future<TestObject?> _createTestObject(String parentPath, String name) async {
+  Future<TestObject?> _createTestObject(
+    String parentPath,
+    String name,
+    TestObjectType type,
+  ) async {
     final project = ref.read(currentProjectProvider);
     if (project == null) return null;
 
@@ -1037,7 +1061,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
 
     final object = TestObject.create(
       name: name,
-      type: TestObjectType.web,
+      type: type,
       folderPath: folderPath,
     );
     await ref.read(objectRepositoryProvider.notifier).saveObject(object);
@@ -1128,8 +1152,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     if (clip == null || !clip.contains(':')) return;
     final mode = clip.split(':').first;
     final source = clip.substring(clip.indexOf(':') + 1);
-    if (FileSystemEntity.typeSync(source) == FileSystemEntityType.notFound)
-      return;
+    if (FileSystemEntity.typeSync(source) == FileSystemEntityType.notFound) return;
 
     final name = p.basename(source);
     final dest = p.join(targetPath, name);
@@ -1149,8 +1172,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     if (type == FileSystemEntityType.directory) {
       await Directory(dest).create(recursive: true);
       await for (final entity in Directory(source).list(recursive: false)) {
-        await _copyRecursive(
-            entity.path, p.join(dest, p.basename(entity.path)));
+        await _copyRecursive(entity.path, p.join(dest, p.basename(entity.path)));
       }
     } else {
       await File(source).copy(dest);
@@ -1162,8 +1184,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       context: context,
       builder: (context) => ContentDialog(
         title: const Text('Xác nhận xóa'),
-        content:
-            Text('Bạn có chắc muốn xóa "${p.basenameWithoutExtension(path)}"?'),
+        content: Text('Bạn có chắc muốn xóa "${p.basenameWithoutExtension(path)}"?'),
         actions: [
           Button(
             onPressed: () => Navigator.pop(context, false),
@@ -1193,8 +1214,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
 
     String? objectId;
     String? objectName;
-    if (_isInsideObjectRepository(path) &&
-        !FileSystemEntity.isDirectorySync(path)) {
+    if (_isInsideObjectRepository(path) && !FileSystemEntity.isDirectorySync(path)) {
       try {
         final file = File(path);
         final content = await file.readAsString();
@@ -1231,8 +1251,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
           width: 520,
           height: 320,
           child: usages.isEmpty
-              ? const Center(
-                  child: Text('Object này chưa được dùng trong test case nào.'))
+              ? const Center(child: Text('Object này chưa được dùng trong test case nào.'))
               : ListView.builder(
                   itemCount: usages.length,
                   itemBuilder: (context, index) {
@@ -1260,8 +1279,7 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     );
   }
 
-  Future<void> _onOpenContainingFolder(
-      BuildContext context, String path) async {
+  Future<void> _onOpenContainingFolder(BuildContext context, String path) async {
     final dir = FileSystemEntity.isDirectorySync(path) ? path : p.dirname(path);
     final uri = Uri.directory(dir);
     if (await canLaunchUrl(uri)) {
@@ -1370,8 +1388,7 @@ class _ContextMenuItemState extends State<_ContextMenuItem> {
             children: [
               Icon(widget.icon, size: 16),
               const SizedBox(width: 10),
-              Text(widget.label,
-                  style: FluentTheme.of(context).typography.body!),
+              Text(widget.label, style: FluentTheme.of(context).typography.body!),
             ],
           ),
         ),

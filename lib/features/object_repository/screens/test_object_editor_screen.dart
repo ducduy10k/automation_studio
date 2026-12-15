@@ -131,7 +131,9 @@ class _TestObjectEditorBodyState extends ConsumerState<TestObjectEditorBody> {
               ),
               const Spacer(),
               Button(
-                onPressed: () => _validateObject(context, object),
+                onPressed: object.type == TestObjectType.web
+                    ? () => _validateObject(context, object)
+                    : null,
                 child: const Row(
                   children: [
                     Icon(Icons.check_circle_outline, size: 16),
@@ -142,7 +144,9 @@ class _TestObjectEditorBodyState extends ConsumerState<TestObjectEditorBody> {
               ),
               const SizedBox(width: 8),
               Button(
-                onPressed: () => _highlightObject(context, object),
+                onPressed: object.type == TestObjectType.web
+                    ? () => _highlightObject(context, object)
+                    : null,
                 child: const Row(
                   children: [
                     Icon(Icons.highlight, size: 16),
@@ -202,7 +206,7 @@ class _TestObjectEditorBodyState extends ConsumerState<TestObjectEditorBody> {
                     items: TestObjectType.values.map((type) {
                       return ComboBoxItem(
                         value: type,
-                        child: Text(type.name),
+                        child: Text(_objectTypeLabel(type)),
                       );
                     }).toList(),
                     onChanged: (value) {
@@ -546,7 +550,7 @@ class _LocatorListState extends ConsumerState<_LocatorList> {
                             width: 140,
                             child: ComboBox<String>(
                               value: locator.strategy,
-                              items: _locatorStrategies.map((s) {
+                              items: _locatorStrategiesForType(widget.object.type).map((s) {
                                 return ComboBoxItem(value: s, child: Text(s));
                               }).toList(),
                               onChanged: (value) {
@@ -563,7 +567,7 @@ class _LocatorListState extends ConsumerState<_LocatorList> {
                           Expanded(
                             child: TextBox(
                               controller: controller,
-                              placeholder: _locatorPlaceholder(locator.strategy),
+                              placeholder: _locatorPlaceholder(locator.strategy, widget.object.type),
                               onChanged: (value) => notifier.updateLocator(
                                 index,
                                 locator.copyWith(value: value),
@@ -573,7 +577,7 @@ class _LocatorListState extends ConsumerState<_LocatorList> {
                           const SizedBox(width: 6),
                           IconButton(
                             icon: const Icon(Icons.help_outline, size: 18),
-                            onPressed: () => _showLocatorHelp(context),
+                            onPressed: () => _showLocatorHelp(context, widget.object.type),
                           ),
                         ],
                       ),
@@ -600,7 +604,7 @@ class _LocatorListState extends ConsumerState<_LocatorList> {
     );
   }
 
-  Future<void> _showLocatorHelp(BuildContext context) async {
+  Future<void> _showLocatorHelp(BuildContext context, TestObjectType type) async {
     await showDialog(
       context: context,
       builder: (context) => ContentDialog(
@@ -609,63 +613,7 @@ class _LocatorListState extends ConsumerState<_LocatorList> {
           width: 520,
           height: 420,
           child: ListView(
-            children: const [
-              _LocatorHelpTile(
-                strategy: 'cssSelector',
-                description: 'Standard CSS selector.',
-                example: '#login-button .btn-primary',
-              ),
-              _LocatorHelpTile(
-                strategy: 'xpath',
-                description: 'XML Path expression.',
-                example: '//button[@id="login"]',
-              ),
-              _LocatorHelpTile(
-                strategy: 'id',
-                description: 'Element id attribute.',
-                example: 'login-button',
-              ),
-              _LocatorHelpTile(
-                strategy: 'name',
-                description: 'Element name attribute.',
-                example: 'username',
-              ),
-              _LocatorHelpTile(
-                strategy: 'tagName',
-                description: 'HTML tag name.',
-                example: 'button',
-              ),
-              _LocatorHelpTile(
-                strategy: 'className',
-                description: 'CSS class name.',
-                example: 'btn-primary',
-              ),
-              _LocatorHelpTile(
-                strategy: 'text',
-                description: 'Exact visible text content.',
-                example: 'Sign in',
-              ),
-              _LocatorHelpTile(
-                strategy: 'partialText',
-                description: 'Partial visible text content.',
-                example: 'Sign',
-              ),
-              _LocatorHelpTile(
-                strategy: 'ariaRole',
-                description: 'ARIA role attribute.',
-                example: 'navigation',
-              ),
-              _LocatorHelpTile(
-                strategy: 'accessibleName',
-                description: 'ARIA label or labelledby value.',
-                example: 'Main menu',
-              ),
-              _LocatorHelpTile(
-                strategy: 'attribute',
-                description: 'Any HTML attribute. Enter as key="value".',
-                example: 'test_id="login-submit-btn"',
-              ),
-            ],
+            children: _locatorHelpTilesForType(type),
           ),
         ),
         actions: [
@@ -717,21 +665,75 @@ class _LocatorHelpTile extends StatelessWidget {
   }
 }
 
-const _locatorStrategies = <String>[
-  'cssSelector',
-  'xpath',
-  'id',
-  'name',
-  'tagName',
-  'className',
-  'text',
-  'partialText',
-  'ariaRole',
-  'accessibleName',
-  'attribute',
-];
+String _objectTypeLabel(TestObjectType type) {
+  switch (type) {
+    case TestObjectType.web:
+      return 'Web';
+    case TestObjectType.mobile:
+      return 'Mobile';
+    case TestObjectType.desktop:
+      return 'Desktop';
+    case TestObjectType.api:
+      return 'API';
+  }
+}
 
-String _locatorPlaceholder(String strategy) {
+List<String> _locatorStrategiesForType(TestObjectType type) {
+  switch (type) {
+    case TestObjectType.mobile:
+      return const [
+        'accessibility id',
+        'id',
+        'xpath',
+        'class name',
+        'name',
+        'android uiautomator',
+        'ios predicate string',
+        'ios class chain',
+      ];
+    case TestObjectType.web:
+    case TestObjectType.desktop:
+    case TestObjectType.api:
+      return const [
+        'cssSelector',
+        'xpath',
+        'id',
+        'name',
+        'tagName',
+        'className',
+        'text',
+        'partialText',
+        'ariaRole',
+        'accessibleName',
+        'attribute',
+      ];
+  }
+}
+
+String _locatorPlaceholder(String strategy, TestObjectType type) {
+  if (type == TestObjectType.mobile) {
+    switch (strategy) {
+      case 'accessibility id':
+        return 'e.g. login-button';
+      case 'id':
+        return 'resource-id or element id';
+      case 'xpath':
+        return '//android.widget.Button[@text="Login"]';
+      case 'class name':
+        return 'android.widget.Button';
+      case 'name':
+        return 'element name';
+      case 'android uiautomator':
+        return 'new UiSelector().text("Login")';
+      case 'ios predicate string':
+        return 'type == "XCUIElementTypeButton" && label == "Login"';
+      case 'ios class chain':
+        return '**/XCUIElementTypeButton[`label == "Login"`]';
+      default:
+        return 'Locator value';
+    }
+  }
+
   switch (strategy) {
     case 'attribute':
       return 'e.g. test_id="login-submit-btn"';
@@ -757,4 +759,109 @@ String _locatorPlaceholder(String strategy) {
     default:
       return 'Locator value';
   }
+}
+
+List<Widget> _locatorHelpTilesForType(TestObjectType type) {
+  if (type == TestObjectType.mobile) {
+    return const [
+      _LocatorHelpTile(
+        strategy: 'accessibility id',
+        description: 'Appium Accessibility ID / content-desc / accessibilityLabel.',
+        example: 'login-button',
+      ),
+      _LocatorHelpTile(
+        strategy: 'id',
+        description: 'Native element id (Android resource-id or iOS identifier).',
+        example: 'com.example.app:id/login-button',
+      ),
+      _LocatorHelpTile(
+        strategy: 'xpath',
+        description: 'XML Path expression against the native hierarchy.',
+        example: '//android.widget.Button[@text="Login"]',
+      ),
+      _LocatorHelpTile(
+        strategy: 'class name',
+        description: 'Native class name (Android) or XCUI element type (iOS).',
+        example: 'android.widget.Button',
+      ),
+      _LocatorHelpTile(
+        strategy: 'name',
+        description: 'Element name / text value.',
+        example: 'Login',
+      ),
+      _LocatorHelpTile(
+        strategy: 'android uiautomator',
+        description: 'Android UiAutomator2 selector.',
+        example: 'new UiSelector().resourceId("login")',
+      ),
+      _LocatorHelpTile(
+        strategy: 'ios predicate string',
+        description: 'iOS NSPredicate locator for XCUITest.',
+        example: 'type == "XCUIElementTypeButton" && label == "Login"',
+      ),
+      _LocatorHelpTile(
+        strategy: 'ios class chain',
+        description: 'iOS class chain locator for XCUITest.',
+        example: '**/XCUIElementTypeButton[`label == "Login"`]',
+      ),
+    ];
+  }
+
+  return const [
+    _LocatorHelpTile(
+      strategy: 'cssSelector',
+      description: 'Standard CSS selector.',
+      example: '#login-button .btn-primary',
+    ),
+    _LocatorHelpTile(
+      strategy: 'xpath',
+      description: 'XML Path expression.',
+      example: '//button[@id="login"]',
+    ),
+    _LocatorHelpTile(
+      strategy: 'id',
+      description: 'Element id attribute.',
+      example: 'login-button',
+    ),
+    _LocatorHelpTile(
+      strategy: 'name',
+      description: 'Element name attribute.',
+      example: 'username',
+    ),
+    _LocatorHelpTile(
+      strategy: 'tagName',
+      description: 'HTML tag name.',
+      example: 'button',
+    ),
+    _LocatorHelpTile(
+      strategy: 'className',
+      description: 'CSS class name.',
+      example: 'btn-primary',
+    ),
+    _LocatorHelpTile(
+      strategy: 'text',
+      description: 'Exact visible text content.',
+      example: 'Sign in',
+    ),
+    _LocatorHelpTile(
+      strategy: 'partialText',
+      description: 'Partial visible text content.',
+      example: 'Sign',
+    ),
+    _LocatorHelpTile(
+      strategy: 'ariaRole',
+      description: 'ARIA role attribute.',
+      example: 'navigation',
+    ),
+    _LocatorHelpTile(
+      strategy: 'accessibleName',
+      description: 'ARIA label or labelledby value.',
+      example: 'Main menu',
+    ),
+    _LocatorHelpTile(
+      strategy: 'attribute',
+      description: 'Any HTML attribute. Enter as key="value".',
+      example: 'test_id="login-submit-btn"',
+    ),
+  ];
 }

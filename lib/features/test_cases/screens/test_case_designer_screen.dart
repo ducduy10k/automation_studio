@@ -1689,9 +1689,9 @@ Color _keywordCategoryColor(BuildContext context, String? category) {
     case 'database':
       return Colors.purple;
     case 'file':
-      return Colors.yellow;
+      return Colors.orange;
     case 'logic':
-      return Colors.teal;
+      return Colors.orange;
     case 'utility':
       return Colors.grey;
     default:
