@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:automation_studio/core/events/event_bus.dart';
+import 'package:automation_studio/features/devices/models/device_info.dart';
+import 'package:automation_studio/features/devices/services/device_discovery_service.dart';
 import 'package:automation_studio/core/interfaces/test_case.dart';
 import 'package:automation_studio/features/object_repository/models/test_object.dart';
 import 'package:automation_studio/runtime/runner/test_runner.dart';
@@ -38,10 +40,13 @@ Future<void> main(List<String> args) async {
 
   String? testCasePath;
   String? profile;
+  String? deviceId;
   var appiumPort = 4723;
   for (var i = 1; i < args.length; i++) {
     final arg = args[i];
-    if (arg == '--profile' && i + 1 < args.length) {
+    if (arg == '--device' && i + 1 < args.length) {
+      deviceId = args[++i];
+    } else if (arg == '--profile' && i + 1 < args.length) {
       profile = args[++i];
     } else if (arg == '--appium-port' && i + 1 < args.length) {
       appiumPort = int.tryParse(args[++i]) ?? 4723;
@@ -96,6 +101,22 @@ Future<void> main(List<String> args) async {
   final objects = await _loadObjectRepository(projectPath);
   final variables = await _loadProfileVariables(projectPath, profile);
 
+  DeviceInfo? selectedDevice;
+  if (deviceId != null) {
+    for (final platform in ['Android', 'iOS']) {
+      final devices = await DeviceDiscoveryService.discoverDevices(platform);
+      for (final device in devices) {
+        if (device.id == deviceId) selectedDevice = device;
+      }
+      if (selectedDevice != null) break;
+    }
+    if (selectedDevice == null) {
+      print('Error: connected device "$deviceId" not found.');
+      exit(1);
+    }
+    print('Device: ${selectedDevice.name} (${selectedDevice.id}, ${selectedDevice.platform})');
+  }
+
   final runner = TestRunner(
     eventBus: eventBus,
     projectPath: projectPath,
@@ -107,6 +128,7 @@ Future<void> main(List<String> args) async {
     profile: profile,
     variables: variables,
     objectRepository: objects,
+    selectedDevice: selectedDevice,
   );
 
   print('');
@@ -120,7 +142,7 @@ void _printUsage() {
 Automation Studio CLI (headless)
 
 Usage:
-  automation_studio_cli run <path-to-test-case.json|.groovy> [--profile <name>] [--appium-port <port>]
+  automation_studio_cli run <path-to-test-case.json|.groovy> [--profile <name>] [--appium-port <port>] [--device <serial-or-udid>]
 
 Examples:
   automation_studio_cli run project/TestCases/demo/demo.json

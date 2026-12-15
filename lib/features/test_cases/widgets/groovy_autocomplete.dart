@@ -249,7 +249,12 @@ class GroovyAutocomplete {
         const CodeFunctionPrompt(
           word: 'startApplication',
           type: 'void',
-          parameters: {'platform': 'String', 'appPath': 'String'},
+          parameters: {'appPath': 'String'},
+        ),
+        const CodeFunctionPrompt(
+          word: 'startExistingApplication',
+          type: 'void',
+          parameters: {'bundleId': 'String'},
         ),
         const CodeFunctionPrompt(word: 'closeApplication', type: 'void'),
         const CodeFunctionPrompt(

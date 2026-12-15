@@ -52,46 +52,20 @@ class TestRunHistoryNotifier extends StateNotifier<List<TestRunResult>> {
   }) async {
     _incrementRunning();
     try {
-      final effectivePlatform = platform ?? selectedDevice?.platform;
-      final preparedTestCase = selectedDevice != null
-          ? _applyDeviceToTestCase(testCase, selectedDevice)
-          : testCase;
+      final effectivePlatform = selectedDevice?.platform ?? platform;
       final result = await _runner.runTestCase(
-        preparedTestCase,
+        testCase,
         profile: profile,
         platform: effectivePlatform,
         variables: variables,
         objectRepository: objectRepository,
+        selectedDevice: selectedDevice,
       );
       state = [result, ...state];
       return result;
     } finally {
       _decrementRunning();
     }
-  }
-
-  /// Injects the selected device into every [mobile.startApplication] step.
-  TestCase _applyDeviceToTestCase(TestCase testCase, DeviceInfo device) {
-    TestStep patchStep(TestStep step) {
-      if (step.keywordId != 'mobile.startApplication') return step;
-      final params = Map<String, Object?>.from(step.parameters);
-      final capabilities = params['capabilities'] is Map
-          ? Map<String, Object?>.from(params['capabilities'] as Map)
-          : <String, Object?>{};
-      capabilities['deviceName'] = device.name;
-      capabilities['udid'] = device.id;
-      if (device.version != null) {
-        capabilities['platformVersion'] = device.version;
-      }
-      params['capabilities'] = capabilities;
-      // Ensure the platform matches the selected device.
-      params['platform'] = device.platform;
-      return step.copyWith(parameters: params);
-    }
-
-    return testCase.copyWith(
-      steps: testCase.steps.map(patchStep).toList(),
-    );
   }
 
   /// Runs every test case referenced by a suite sequentially.
@@ -108,7 +82,7 @@ class TestRunHistoryNotifier extends StateNotifier<List<TestRunResult>> {
       variables.addAll(profile.variables);
     }
 
-    final effectivePlatform = platform ?? selectedDevice?.platform;
+    final effectivePlatform = selectedDevice?.platform ?? platform;
 
     final results = <TestRunResult>[];
     for (final testCaseId in suite.testCaseIds) {

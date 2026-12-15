@@ -291,7 +291,6 @@ class _NewProjectDialogState extends ConsumerState<NewProjectDialog> {
         defaultVariables['baseUrl'] = _baseUrlController.text.trim();
       }
       if (_template.platforms.contains('mobile')) {
-        defaultVariables['mobilePlatform'] = _mobilePlatform;
         defaultVariables['appPath'] = _appPathController.text.trim();
       }
 

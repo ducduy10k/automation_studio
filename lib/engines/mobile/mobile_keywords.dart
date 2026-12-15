@@ -75,13 +75,6 @@ class _StartApplicationKeyword with KeywordDefaults implements Keyword {
   @override
   List<KeywordParameter> get parameters => const [
         KeywordParameter(
-          name: 'platform',
-          type: KeywordValueType.string,
-          required: false,
-          description:
-              'Mobile platform (android or ios). Leave empty to use the run platform.',
-        ),
-        KeywordParameter(
           name: 'appPath',
           type: KeywordValueType.string,
           required: false,
@@ -129,13 +122,6 @@ class _StartExistingApplicationKeyword with KeywordDefaults implements Keyword {
 
   @override
   List<KeywordParameter> get parameters => const [
-        KeywordParameter(
-          name: 'platform',
-          type: KeywordValueType.string,
-          required: false,
-          description:
-              'Mobile platform (android or ios). Leave empty to use the run platform.',
-        ),
         KeywordParameter(
           name: 'bundleId',
           type: KeywordValueType.string,

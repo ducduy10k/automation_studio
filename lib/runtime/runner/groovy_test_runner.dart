@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../core/errors/failure.dart';
+import '../../features/devices/models/device_info.dart';
 import '../../core/events/event_bus.dart';
 import '../../core/interfaces/test_case.dart';
 import '../../features/object_repository/models/test_object.dart';
@@ -171,6 +172,7 @@ class GroovyTestRunner {
     String? profile,
     Map<String, Object?>? variables,
     Map<String, TestObject>? objectRepository,
+    DeviceInfo? selectedDevice,
   }) async {
     final runId = const Uuid().v4();
     final stopwatch = Stopwatch()..start();
@@ -190,6 +192,12 @@ class GroovyTestRunner {
       final objectsFile = await _writeObjects(tempDir, objectRepository ?? {});
       final variablesFile = await _writeVariables(tempDir, variables ?? {});
 
+      File? deviceFile;
+      if (selectedDevice != null) {
+        deviceFile = File(p.join(tempDir.path, 'device.json'));
+        await deviceFile.writeAsString(jsonEncode(selectedDevice.toSessionJson()));
+      }
+
       final libJars = await _findProjectLibJars();
       final separator = Platform.isWindows ? ';' : ':';
       final classpath = [runnerJarPath, ...libJars].join(separator);
@@ -205,6 +213,7 @@ class GroovyTestRunner {
         objectsFile.path,
         '--variables',
         variablesFile.path,
+        if (deviceFile != null) ...['--device', deviceFile.path],
       ];
 
       eventBus.emit(TestRunLogEvent(

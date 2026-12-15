@@ -36,6 +36,7 @@ public class GroovyRunner {
         String objectsPath = null;
         String variablesPath = null;
         String apiRequestsPath = null;
+        String devicePath = null;
 
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
@@ -47,6 +48,9 @@ public class GroovyRunner {
                     break;
                 case "--variables":
                     variablesPath = args[++i];
+                    break;
+                case "--device":
+                    devicePath = args[++i];
                     break;
                 case "--api-requests":
                     apiRequestsPath = args[++i];
@@ -66,6 +70,7 @@ public class GroovyRunner {
             Map<String, TestObject> objects = loadObjects(objectsPath);
             Map<String, Object> variables = loadVariables(variablesPath);
             Mobile.setVariables(variables);
+            Mobile.setSelectedDevice(loadVariables(devicePath));
 
             ObjectRepository objectRepository = new ObjectRepository(objects);
             ObjectRepository.setCurrent(objectRepository);

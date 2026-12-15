@@ -21,6 +21,10 @@ public class AppiumDriverManager {
         config = new MobileSessionConfig(variables);
     }
 
+    public void setSelectedDevice(Map<String, Object> device) {
+        config.setSelectedDevice(device);
+    }
+
     public AppiumDriver getDriver() {
         if (driver == null) {
             throw new IllegalStateException("Mobile session is not started. Call mobile.startApplication first.");

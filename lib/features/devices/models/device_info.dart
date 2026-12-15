@@ -20,6 +20,14 @@ class DeviceInfo {
   /// OS version, if available.
   final String? version;
 
+  /// Runtime session settings, kept separate from execution-profile variables.
+  Map<String, Object?> toSessionJson() => {
+        'platformName': platform,
+        'deviceName': name,
+        'udid': id,
+        if (version != null && version!.isNotEmpty) 'platformVersion': version,
+      };
+
   /// Whether this is an emulator/simulator.
   final bool isEmulator;
 }

@@ -285,9 +285,9 @@ class GroovyCodeGenerator {
       case 'web.closeBrowser':
         return 'WebUI.closeBrowser()';
       case 'mobile.startApplication':
-        return _buildStartApplication(step, defaultPlatform);
+        return _buildStartApplication(step);
       case 'mobile.startExistingApplication':
-        return _buildStartExistingApplication(step, defaultPlatform);
+        return _buildStartExistingApplication(step);
       case 'mobile.closeApplication':
       case 'mobile.closeSession':
         return 'Mobile.closeApplication()';
@@ -433,32 +433,30 @@ class GroovyCodeGenerator {
     return 'WebUI.openBrowser($url)';
   }
 
-  String _buildStartApplication(TestStep step, String? defaultPlatform) {
-    final platform = _resolvePlatform(step, 'platform', defaultPlatform);
+  String _buildStartApplication(TestStep step) {
     final appPath = step.parameters['appPath'];
     final capabilities = step.parameters['capabilities'];
 
     if (appPath != null && capabilities != null) {
-      return 'Mobile.startApplication($platform, ${_valueToGroovy(appPath)}, ${_capabilitiesToGroovy(capabilities)})';
+      return 'Mobile.startApplication(${_valueToGroovy(appPath)}, ${_capabilitiesToGroovy(capabilities)})';
     }
     if (appPath != null) {
-      return 'Mobile.startApplication($platform, ${_valueToGroovy(appPath)})';
+      return 'Mobile.startApplication(${_valueToGroovy(appPath)})';
     }
     if (capabilities != null) {
-      return 'Mobile.startApplication($platform, ${_capabilitiesToGroovy(capabilities)})';
+      return 'Mobile.startApplication(${_capabilitiesToGroovy(capabilities)})';
     }
-    return 'Mobile.startApplication($platform)';
+    return 'Mobile.startApplication()';
   }
 
-  String _buildStartExistingApplication(TestStep step, String? defaultPlatform) {
-    final platform = _resolvePlatform(step, 'platform', defaultPlatform);
+  String _buildStartExistingApplication(TestStep step) {
     final bundleId = _paramValue(step, 'bundleId', "''");
     final capabilities = step.parameters['capabilities'];
 
     if (capabilities != null) {
-      return 'Mobile.startExistingApplication($platform, $bundleId, ${_capabilitiesToGroovy(capabilities)})';
+      return 'Mobile.startExistingApplication($bundleId, ${_capabilitiesToGroovy(capabilities)})';
     }
-    return 'Mobile.startExistingApplication($platform, $bundleId)';
+    return 'Mobile.startExistingApplication($bundleId)';
   }
 
   /// Converts a capabilities [Map], variable reference, JSON string, or
@@ -635,22 +633,6 @@ class GroovyCodeGenerator {
         ? trimmed.substring(1, trimmed.length - 1)
         : trimmed;
     return stripped;
-  }
-
-  /// Resolves the platform argument for mobile start-application keywords.
-  ///
-  /// If the step explicitly provides a platform parameter, it is used.
-  /// Otherwise the platform supplied for the current run is used, falling back
-  /// to `vars.platform` so the runner can inject it at execution time.
-  String _resolvePlatform(TestStep step, String key, String? defaultPlatform) {
-    final value = step.parameters[key];
-    if (value != null && value.toString().isNotEmpty) {
-      return _valueToGroovy(value);
-    }
-    if (defaultPlatform != null && defaultPlatform.isNotEmpty) {
-      return "'$defaultPlatform'";
-    }
-    return 'vars.platform';
   }
 
   String _buildSwipe(TestStep step) {

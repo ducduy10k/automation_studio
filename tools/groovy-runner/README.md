@@ -151,3 +151,29 @@ The runner prints structured JSON messages to stdout, one per line:
 ```
 
 Flutter consumes these messages to update the run log and report.
+
+### Selected mobile device
+
+The desktop device picker supplies runtime device settings separately from profile
+variables. The headless CLI accepts `--device <serial-or-udid>` and discovers its
+platform. The Java runner receives these settings as `--device /path/to/device.json`
+(`platformName`, `deviceName`, `udid`, optional `platformVersion`).
+
+New mobile scripts omit platform and device arguments:
+
+```groovy
+Mobile.startApplication('/path/to/app.apk')
+Mobile.startExistingApplication('vn.n2d.study_words', [noReset: true])
+```
+
+The selected device takes precedence over stale device capabilities in old steps.
+An app path or package/bundle ID still identifies which application to open.
+Legacy platform-based overloads remain supported for existing scripts.
+
+Android UiAutomator2 startup accepts a redirect from the launcher to another
+activity in the target app by default (`appWaitActivity: '*'`, with
+`appWaitPackage` constrained to the target package). This supports splash/proxy
+launchers without hardcoding the destination activity. Explicit wait capabilities,
+including those under `appium:options`, are preserved. For APK paths, Appium
+resolves the package from the APK. Test steps should still wait for their target
+screen elements after startup.

@@ -4,6 +4,7 @@ import 'package:logging/logging.dart' as logging;
 import 'package:uuid/uuid.dart';
 
 import '../../core/errors/failure.dart';
+import '../../features/devices/models/device_info.dart';
 import '../../core/events/event_bus.dart';
 import '../../core/interfaces/test_case.dart';
 import '../../engines/mobile/appium_server_manager.dart';
@@ -78,6 +79,7 @@ class TestRunner {
     String? platform,
     Map<String, Object?>? variables,
     Map<String, TestObject>? objectRepository,
+    DeviceInfo? selectedDevice,
   }) async {
     final runId = const Uuid().v4();
     final stopwatch = Stopwatch()..start();
@@ -104,6 +106,7 @@ class TestRunner {
         platform,
         runId,
         stopwatch,
+        selectedDevice,
       );
     } on Failure catch (e) {
       stopwatch.stop();
@@ -188,6 +191,7 @@ class TestRunner {
     String? platform,
     String runId,
     Stopwatch stopwatch,
+    DeviceInfo? selectedDevice,
   ) async {
     if (projectPath == null) {
       throw AutomationFailure(
@@ -237,7 +241,8 @@ class TestRunner {
     final mergedVariables = <String, Object?>{
       ...?variables,
       if (profile != null) 'profile': profile,
-      if (platform != null && platform.isNotEmpty) 'platform': platform,
+      if (selectedDevice == null && platform != null && platform.isNotEmpty)
+        'platform': platform,
     };
 
     return runner.runTestCase(
@@ -245,6 +250,7 @@ class TestRunner {
       profile: profile,
       variables: mergedVariables,
       objectRepository: objectRepository,
+      selectedDevice: selectedDevice,
     );
   }
 

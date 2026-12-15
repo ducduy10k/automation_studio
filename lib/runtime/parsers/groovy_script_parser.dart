@@ -70,8 +70,8 @@ class GroovyScriptParser {
     'web.delay': ['seconds'],
     'web.takeScreenshot': <String>[],
     'web.closeBrowser': <String>[],
-    'mobile.startApplication': ['platform', 'appPath', 'capabilities'],
-    'mobile.startExistingApplication': ['platform', 'bundleId', 'capabilities'],
+    'mobile.startApplication': ['appPath', 'capabilities'],
+    'mobile.startExistingApplication': ['bundleId', 'capabilities'],
     'mobile.closeApplication': <String>[],
     'mobile.tap': ['timeout'],
     'mobile.doubleTap': ['timeout'],
@@ -453,7 +453,20 @@ class GroovyScriptParser {
 
     // Map remaining args to keyword parameters.
     final parameters = <String, Object?>{};
-    final paramNames = _keywordParameterNames[keywordId];
+    var paramNames = _keywordParameterNames[keywordId];
+    if (keywordId == 'mobile.startApplication' || keywordId == 'mobile.startExistingApplication') {
+      final first = args.isEmpty ? null : _parseValue(args.first);
+      final legacyPlatform = first is String &&
+          (['android', 'ios'].contains(first.toLowerCase()) ||
+              first == r'${mobilePlatform}' || first == r'${platform}');
+      if (legacyPlatform || args.length >= 3) {
+        // Read old scripts, but new scripts obtain the platform from the device.
+        args.removeAt(0);
+      }
+      if (keywordId == 'mobile.startApplication' && args.length == 1 && args.first.trim().startsWith('[')) {
+        paramNames = ['capabilities'];
+      }
+    }
     if (paramNames != null) {
       for (var i = 0; i < args.length && i < paramNames.length; i++) {
         parameters[paramNames[i]] = _parseParamValue(args[i], paramNames[i], warnings);

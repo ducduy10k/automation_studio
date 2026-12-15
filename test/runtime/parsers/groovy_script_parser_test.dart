@@ -121,11 +121,11 @@ Mobile.closeApplication()
       expect(result.steps, hasLength(9));
 
       expect(result.steps[0].keywordId, 'mobile.startApplication');
-      expect(result.steps[0].parameters['platform'], 'android');
+      expect(result.steps[0].parameters.containsKey('platform'), isFalse);
       expect(result.steps[0].parameters['appPath'], '/app.apk');
 
       expect(result.steps[1].keywordId, 'mobile.startExistingApplication');
-      expect(result.steps[1].parameters['platform'], 'android');
+      expect(result.steps[1].parameters.containsKey('platform'), isFalse);
       expect(result.steps[1].parameters['bundleId'], 'com.example.app');
 
       expect(result.steps[2].keywordId, 'mobile.tap');
@@ -169,12 +169,28 @@ Mobile.startExistingApplication(vars.platform, 'com.example.app')
       expect(result.steps, hasLength(2));
 
       expect(result.steps[0].keywordId, 'mobile.startApplication');
-      expect(result.steps[0].parameters['platform'], r'${platform}');
+      expect(result.steps[0].parameters.containsKey('platform'), isFalse);
       expect(result.steps[0].parameters['appPath'], '/app.apk');
 
       expect(result.steps[1].keywordId, 'mobile.startExistingApplication');
-      expect(result.steps[1].parameters['platform'], r'${platform}');
+      expect(result.steps[1].parameters.containsKey('platform'), isFalse);
       expect(result.steps[1].parameters['bundleId'], 'com.example.app');
+    });
+
+    test('parses device-based startup overloads without platform inputs', () {
+      final result = GroovyScriptParser().parse(r"""
+Mobile.startApplication('/tmp/demo.apk', [noReset: true])
+Mobile.startExistingApplication('com.example.app', [noReset: true])
+Mobile.startApplication([noReset: true])
+Mobile.startApplication()
+""");
+      expect(result.steps, hasLength(4));
+      expect(result.steps[0].parameters['appPath'], '/tmp/demo.apk');
+      expect(result.steps[1].parameters['bundleId'], 'com.example.app');
+      expect(result.steps[2].parameters.containsKey('capabilities'), isTrue);
+      for (final step in result.steps) {
+        expect(step.parameters.containsKey('platform'), isFalse);
+      }
     });
 
     test('parses Group 1 mobile verification and wait keywords', () {

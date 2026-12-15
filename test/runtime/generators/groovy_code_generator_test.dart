@@ -161,8 +161,8 @@ void main() {
 
       final source = generator.generate(testCase);
       expect(source, contains("import com.automationstudio.groovy.mobile.Mobile"));
-      expect(source, contains("Mobile.startApplication('android', '/app.apk')"));
-      expect(source, contains("Mobile.startExistingApplication('android', 'com.example.app')"));
+      expect(source, contains("Mobile.startApplication('/app.apk')"));
+      expect(source, contains("Mobile.startExistingApplication('com.example.app')"));
       expect(source, contains("Mobile.tap(findTestObject('btn'), 15)"));
       expect(source, contains("Mobile.setText(findTestObject('input'), 'hello', 10)"));
       expect(source, contains("def value = Mobile.getText(findTestObject('label'), 10)"));
@@ -172,7 +172,7 @@ void main() {
       expect(source, contains('Mobile.closeApplication()'));
     });
 
-    test('falls back to run platform when mobile platform parameter is omitted', () {
+    test('keeps selected run platform out of generated mobile arguments', () {
       final testCase = TestCase.create(
         name: 'Mobile Run Platform',
         steps: const [
@@ -190,14 +190,14 @@ void main() {
       );
 
       final source = generator.generate(testCase, defaultPlatform: 'ios');
-      expect(source, contains("Mobile.startApplication('ios', '/app.apk')"));
+      expect(source, contains("Mobile.startApplication('/app.apk')"));
       expect(
         source,
-        contains("Mobile.startExistingApplication('ios', 'com.example.app')"),
+        contains("Mobile.startExistingApplication('com.example.app')"),
       );
     });
 
-    test('falls back to vars.platform when no platform is provided', () {
+    test('does not require profile variables for mobile platform', () {
       final testCase = TestCase.create(
         name: 'Mobile Vars Platform',
         steps: const [
@@ -210,7 +210,7 @@ void main() {
       );
 
       final source = generator.generate(testCase);
-      expect(source, contains('Mobile.startApplication(vars.platform, \'/app.apk\')'));
+      expect(source, contains('Mobile.startApplication(\'/app.apk\')'));
     });
 
     test('generates API keywords', () {
@@ -673,15 +673,15 @@ void main() {
       final source = generator.generate(testCase);
       expect(
         source,
-        contains("Mobile.startApplication('Android', 'com.example.app', [deviceName: vars.deviceName])"),
+        contains("Mobile.startApplication('com.example.app', [deviceName: vars.deviceName])"),
       );
       expect(
         source,
-        contains("Mobile.startApplication('android', 'com.example.app', [deviceName: 'Pixel 6', noReset: true])"),
+        contains("Mobile.startApplication('com.example.app', [deviceName: 'Pixel 6', noReset: true])"),
       );
       expect(
         source,
-        contains("Mobile.startExistingApplication('android', 'com.example.app', [:])"),
+        contains("Mobile.startExistingApplication('com.example.app', [:])"),
       );
     });
   });

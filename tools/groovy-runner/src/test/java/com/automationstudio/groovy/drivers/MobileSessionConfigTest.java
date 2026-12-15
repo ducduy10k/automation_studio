@@ -60,4 +60,64 @@ public class MobileSessionConfigTest extends TestCase {
             }
         }
     }
+
+    public void testSelectedDeviceStartsWithoutProfileVariablesAndOverridesStaleDevice() {
+        MobileSessionConfig config = new MobileSessionConfig(Map.of());
+        config.setSelectedDevice(Map.of("platformName", "iOS", "deviceName", "iPhone", "udid", "real-udid", "platformVersion", "18.0"));
+        Map<String, Object> input = Map.of("deviceName", "${deviceName}", "appium:udid", "old-udid",
+                "appium:options", Map.of("deviceName", "${missing}", "udid", "nested-old", "noReset", true));
+        Map<String, Object> caps = config.capabilities("${mobilePlatform}", input);
+        assertEquals("ios", config.resolvePlatform(null));
+        assertEquals("iOS", caps.get("platformName"));
+        assertEquals("XCUITest", caps.get("appium:automationName"));
+        assertEquals("iPhone", caps.get("appium:deviceName"));
+        assertEquals("real-udid", caps.get("appium:udid"));
+        assertEquals("18.0", caps.get("appium:platformVersion"));
+        Map<?, ?> nested = (Map<?, ?>) caps.get("appium:options");
+        assertFalse(nested.containsKey("udid"));
+        assertFalse(nested.containsKey("deviceName"));
+        assertEquals(true, nested.get("noReset"));
+        assertEquals("${deviceName}", input.get("deviceName"));
+    }
+
+    public void testMissingDeviceDoesNotSilentlyDefaultToAndroid() {
+        try {
+            new MobileSessionConfig(Map.of()).capabilities(null, Map.of());
+            fail("Expected device selection error");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("Select a device"));
+        }
+    }
+
+    public void testRedirectingLauncherDefaultsToAnyActivityInTargetPackage() {
+        MobileSessionConfig config = new MobileSessionConfig(Map.of());
+        Map<String, Object> input = Map.of("app", "com.example.redirecting");
+        Map<String, Object> caps = config.capabilities("android", input);
+        assertEquals("*", caps.get("appium:appWaitActivity"));
+        assertEquals("com.example.redirecting", caps.get("appium:appWaitPackage"));
+        assertFalse(input.containsKey("appWaitActivity"));
+        assertEquals("*", config.capabilities("android", Map.of("app", "/tmp/demo.apk")).get("appium:appWaitActivity"));
+    }
+
+    public void testExplicitActivityWaitsArePreservedIncludingNestedOptions() {
+        MobileSessionConfig config = new MobileSessionConfig(Map.of());
+        Map<String, Object> caps = config.capabilities("android", Map.of("appPackage", "com.example.app",
+                "appWaitActivity", "com.example.Login", "appWaitPackage", "com.example.auth"));
+        assertEquals("com.example.Login", caps.get("appium:appWaitActivity"));
+        assertEquals("com.example.auth", caps.get("appium:appWaitPackage"));
+        caps = config.capabilities("android", Map.of("appium:options", Map.of(
+                "appPackage", "com.example.app", "appWaitActivity", "com.example.Login", "appWaitPackage", "com.example.auth")));
+        assertFalse(caps.containsKey("appium:appWaitActivity"));
+        assertFalse(caps.containsKey("appium:appWaitPackage"));
+        caps = config.capabilities("android", Map.of("appium:options", Map.of("appPackage", "com.example.nested")));
+        assertEquals("com.example.nested", caps.get("appium:appWaitPackage"));
+    }
+
+    public void testActivityWaitDefaultsDoNotAffectIosBrowserOrOtherDrivers() {
+        MobileSessionConfig config = new MobileSessionConfig(Map.of());
+        assertFalse(config.capabilities("ios", Map.of("bundleId", "com.example.app")).containsKey("appium:appWaitActivity"));
+        assertFalse(config.capabilities("android", Map.of("browserName", "Chrome")).containsKey("appium:appWaitActivity"));
+        assertFalse(config.capabilities("android", Map.of("appPackage", "com.example.app", "automationName", "Espresso"))
+                .containsKey("appium:appWaitActivity"));
+    }
 }

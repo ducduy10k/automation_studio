@@ -17,13 +17,25 @@ public final class MobileSessionConfig {
             "pageLoadStrategy", "proxy", "setWindowRect", "timeouts",
             "unhandledPromptBehavior", "strictFileInteractability", "webSocketUrl");
     private final Map<String, Object> variables;
+    private Map<String, Object> selectedDevice = Map.of();
+    private static final Set<String> DEVICE_KEYS = Set.of("deviceName", "udid", "platformVersion");
+
+    public void setSelectedDevice(Map<String, Object> device) {
+        selectedDevice = device == null ? Map.of() : new HashMap<>(device);
+    }
 
     public MobileSessionConfig(Map<String, Object> variables) {
         this.variables = variables == null ? Map.of() : new HashMap<>(variables);
     }
 
     public String resolvePlatform(String platform) {
-        String resolved = String.valueOf(resolve(platform, new HashSet<>()));
+        Object selected = selectedDevice.get("platformName");
+        Object source = selected != null ? selected : platform;
+        if (source == null || source.toString().isBlank()) source = variables.get("platform");
+        if (source == null || source.toString().isBlank()) {
+            throw new IllegalArgumentException("No mobile device selected. Select a device before running the test.");
+        }
+        String resolved = String.valueOf(resolve(source, new HashSet<>()));
         if (!resolved.equalsIgnoreCase("android") && !resolved.equalsIgnoreCase("ios")) {
             throw new IllegalArgumentException("Unsupported mobile platform: " + resolved);
         }
@@ -38,10 +50,26 @@ public final class MobileSessionConfig {
                 String name = key.contains(":") || STANDARD.contains(key) ? key : "appium:" + key;
                 // Explicitly namespaced values take precedence over legacy aliases.
                 if (name.equals(key) || !input.containsKey(name)) {
-                    result.put(name, resolve(value, new HashSet<>()));
+                    String deviceKey = name.startsWith("appium:") ? name.substring(7) : name;
+                    if (DEVICE_KEYS.contains(deviceKey) && selectedDevice.containsKey(deviceKey)) {
+                        result.put(name, selectedDevice.get(deviceKey));
+                    } else if (name.equals("appium:options") && value instanceof Map) {
+                        Map<String, Object> nested = new HashMap<>();
+                        ((Map<?, ?>) value).forEach((k, v) -> nested.put(k.toString(), v));
+                        DEVICE_KEYS.forEach(selectedKey -> {
+                            if (selectedDevice.containsKey(selectedKey)) nested.remove(selectedKey);
+                        });
+                        result.put(name, resolve(nested, new HashSet<>()));
+                    } else {
+                        result.put(name, resolve(value, new HashSet<>()));
+                    }
                 }
             });
         }
+        DEVICE_KEYS.forEach(key -> {
+            Object value = selectedDevice.get(key);
+            if (value != null && !value.toString().isBlank()) result.put("appium:" + key, value);
+        });
         result.put("platformName", android ? "Android" : "iOS");
         Object automation = result.get("appium:automationName");
         Object options = result.get("appium:options");
@@ -54,7 +82,29 @@ public final class MobileSessionConfig {
             result.remove("appium:app");
             result.putIfAbsent(android ? "appium:appPackage" : "appium:bundleId", app);
         }
+        // A launcher may redirect immediately to another activity (splash/proxy).
+        // Let UiAutomator2 accept the focused activity of the target package.
+        // The package remains constrained, so another app cannot satisfy the wait.
+        Object effectiveAutomation = nestedAutomation != null ? nestedAutomation : result.get("appium:automationName");
+        Object appPackage = option(result, options, "appPackage");
+        Object application = option(result, options, "app");
+        if (android && "UiAutomator2".equalsIgnoreCase(String.valueOf(effectiveAutomation))
+                && (appPackage != null || application != null)) {
+            if (!hasOption(result, options, "appWaitActivity")) result.put("appium:appWaitActivity", "*");
+            if (appPackage != null && !hasOption(result, options, "appWaitPackage")) {
+                result.put("appium:appWaitPackage", appPackage);
+            }
+        }
         return result;
+    }
+
+    private static boolean hasOption(Map<String, Object> caps, Object options, String key) {
+        return caps.containsKey("appium:" + key) || (options instanceof Map && ((Map<?, ?>) options).containsKey(key));
+    }
+
+    private static Object option(Map<String, Object> caps, Object options, String key) {
+        if (options instanceof Map && ((Map<?, ?>) options).containsKey(key)) return ((Map<?, ?>) options).get(key);
+        return caps.get("appium:" + key);
     }
 
     private static boolean isApplicationId(String value) {

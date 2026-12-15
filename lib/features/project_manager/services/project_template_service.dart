@@ -93,7 +93,6 @@ class ProjectTemplateService {
         await _writeMobileExample(
           projectPath,
           appPath: defaultVariables['appPath'] ?? 'com.example.app',
-          deviceName: defaultVariables['deviceName'] ?? 'Pixel 7',
         );
       }
     }
@@ -272,7 +271,6 @@ class ProjectTemplateService {
   static Future<void> _writeMobileExample(
     String projectPath, {
     String appPath = 'com.example.app',
-    String deviceName = 'Pixel 7',
   }) async {
     const object = TestObject(
       id: 'sample-app-button',
@@ -296,10 +294,8 @@ class ProjectTemplateService {
           id: 'step-1',
           keywordId: 'mobile.startApplication',
           parameters: {
-            'platform': '\${mobilePlatform}',
-            'appPath': '\${appPath}',
+            'appPath': appPath,
             'capabilities': {
-              'deviceName': '\${deviceName}',
               'automationName': 'UiAutomator2',
             },
           },
@@ -391,7 +387,6 @@ class ProjectTemplateService {
           id: 'step-1',
           keywordId: 'mobile.startApplication',
           parameters: {
-            'platform': 'Android',
             'appPath': appPath,
             'capabilities': {
               'automationName': 'UiAutomator2',

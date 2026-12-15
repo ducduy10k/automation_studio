@@ -33,9 +33,23 @@ public final class Mobile {
         MANAGER.setVariables(variables);
     }
 
-    public static void startApplication(String platform, Map<String, Object> capabilities) {
+    public static void setSelectedDevice(Map<String, Object> device) {
+        MANAGER.setSelectedDevice(device);
+    }
+
+    public static void startApplication() {
+        startApplication((Map<String, Object>) null);
+    }
+
+    public static void startApplication(String appOrPlatform, Map<String, Object> capabilities) {
         runStep("mobile.startApplication", () -> {
-            MANAGER.startSession(platform, capabilities);
+            if (isLegacyPlatform(appOrPlatform)) {
+                MANAGER.startSession(appOrPlatform, capabilities);
+            } else {
+                Map<String, Object> merged = capabilities == null ? new java.util.HashMap<>() : new java.util.HashMap<>(capabilities);
+                if (appOrPlatform != null && !appOrPlatform.isBlank()) merged.put("appium:app", appOrPlatform);
+                MANAGER.startSession(null, merged);
+            }
             return null;
         });
     }
@@ -47,12 +61,17 @@ public final class Mobile {
         });
     }
 
-    public static void startApplication(String platform) {
-        startApplication(platform, (Map<String, Object>) null);
+    /** A single argument is the app path; Android/iOS remain accepted for old scripts. */
+    public static void startApplication(String appOrPlatform) {
+        startApplication(appOrPlatform, (Map<String, Object>) null);
+    }
+
+    private static boolean isLegacyPlatform(String value) {
+        return "android".equalsIgnoreCase(value) || "ios".equalsIgnoreCase(value);
     }
 
     public static void startApplication(Map<String, Object> capabilities) {
-        startApplication("android", capabilities);
+        startApplication((String) null, capabilities);
     }
 
     public static void startApplication(String platform, String appPath, Map<String, Object> capabilities) {
@@ -68,6 +87,14 @@ public final class Mobile {
 
     public static void startApplication(String platform, String appPath, String capabilities) {
         startApplication(platform, appPath, parseCapabilities(capabilities));
+    }
+
+    public static void startExistingApplication(String bundleId) {
+        startExistingApplication((String) null, bundleId, (Map<String, Object>) null);
+    }
+
+    public static void startExistingApplication(String bundleId, Map<String, Object> capabilities) {
+        startExistingApplication((String) null, bundleId, capabilities);
     }
 
     public static void startExistingApplication(String platform, String bundleId) {
