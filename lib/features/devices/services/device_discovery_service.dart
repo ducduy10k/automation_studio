@@ -3,8 +3,9 @@ import 'dart:io';
 
 import '../../../core/process/process_manager.dart';
 import '../models/device_info.dart';
+import 'ios_device_discovery.dart';
 
-/// Discovers connected Android devices and iOS simulators.
+/// Discovers connected Android/iOS devices and running simulators.
 class DeviceDiscoveryService {
   DeviceDiscoveryService._();
 
@@ -57,12 +58,14 @@ class DeviceDiscoveryService {
           }
         }
 
-        devices.add(DeviceInfo(
-          id: serial,
-          name: name,
-          platform: 'Android',
-          isEmulator: isEmulator,
-        ));
+        devices.add(
+          DeviceInfo(
+            id: serial,
+            name: name,
+            platform: 'Android',
+            isEmulator: isEmulator,
+          ),
+        );
       }
     } on Exception {
       // adb not available or failed.
@@ -71,43 +74,7 @@ class DeviceDiscoveryService {
   }
 
   static Future<List<DeviceInfo>> _discoverIosDevices() async {
-    final devices = <DeviceInfo>[];
-    if (!Platform.isMacOS) return devices;
-
-    try {
-      final result = await ProcessManager.run(
-        'xcrun',
-        ['simctl', 'list', 'devices', '-j'],
-        timeout: const Duration(seconds: 10),
-      );
-      if (result.exitCode != 0) return devices;
-
-      final json = jsonDecode(result.stdout) as Map<String, dynamic>;
-      final deviceMap = json['devices'] as Map<String, dynamic>?;
-      if (deviceMap == null) return devices;
-
-      for (final entry in deviceMap.entries) {
-        final list = entry.value as List<dynamic>;
-        for (final item in list) {
-          final device = item as Map<String, dynamic>;
-          final state = device['state'] as String? ?? '';
-          if (state != 'Booted') continue;
-          final udid = device['udid'] as String?;
-          final name = device['name'] as String?;
-          if (udid == null || name == null) continue;
-
-          devices.add(DeviceInfo(
-            id: udid,
-            name: name,
-            platform: 'iOS',
-            isEmulator: true,
-            version: entry.key,
-          ));
-        }
-      }
-    } on Exception {
-      // Xcode not available or command failed.
-    }
-    return devices;
+    if (!Platform.isMacOS) return [];
+    return IosDeviceDiscovery().discover();
   }
 }
