@@ -1,0 +1,4 @@
+interface:
+  display_name: "Automation Studio Project"
+  short_description: "Create and validate projects for Automation Studio"
+  default_prompt: "Use $automation-studio-project to create an Automation Studio project for my application and validate it before running."

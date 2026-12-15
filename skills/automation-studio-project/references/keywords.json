@@ -1,0 +1,1111 @@
+{
+  "source": "Automation Studio canonical KeywordRegistry IDs; see runtime-notes.md for Java runner limitations",
+  "keywords": {
+    "api.sendRequest": {
+      "description": "Sends an HTTP request and stores the response.",
+      "requiresObject": false,
+      "returnType": "string",
+      "parameters": {
+        "method": {
+          "type": "string",
+          "required": true,
+          "default": "GET"
+        },
+        "url": {
+          "type": "string",
+          "required": true
+        },
+        "headers": {
+          "type": "map",
+          "required": false
+        },
+        "queryParams": {
+          "type": "map",
+          "required": false
+        },
+        "body": {
+          "type": "string",
+          "required": false
+        },
+        "bodyType": {
+          "type": "string",
+          "required": false,
+          "default": "json"
+        },
+        "authType": {
+          "type": "string",
+          "required": false,
+          "default": "none"
+        },
+        "authToken": {
+          "type": "string",
+          "required": false
+        },
+        "username": {
+          "type": "string",
+          "required": false
+        },
+        "password": {
+          "type": "string",
+          "required": false
+        },
+        "apiKeyName": {
+          "type": "string",
+          "required": false
+        },
+        "apiKeyValue": {
+          "type": "string",
+          "required": false
+        },
+        "apiKeyInHeader": {
+          "type": "boolean",
+          "required": false,
+          "default": true
+        }
+      }
+    },
+    "api.sendSavedRequest": {
+      "description": "Sends an API request saved in the API Client collection.",
+      "requiresObject": false,
+      "returnType": "string",
+      "parameters": {
+        "requestId": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "api.setVariableFromResponse": {
+      "description": "Extracts a value from the last response into a variable.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "variableName": {
+          "type": "string",
+          "required": true
+        },
+        "jsonPath": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "api.verifyJsonPath": {
+      "description": "Verifies a JSON path value in the last response.",
+      "requiresObject": false,
+      "returnType": "boolean",
+      "parameters": {
+        "jsonPath": {
+          "type": "string",
+          "required": true
+        },
+        "expectedValue": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "api.verifyResponseContains": {
+      "description": "Verifies the last response body contains a string.",
+      "requiresObject": false,
+      "returnType": "boolean",
+      "parameters": {
+        "expectedText": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "api.verifyStatusCode": {
+      "description": "Verifies the status code of the last API response.",
+      "requiresObject": false,
+      "returnType": "boolean",
+      "parameters": {
+        "expectedStatusCode": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "control.case": {
+      "description": "A branch inside a Switch block.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "value": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "control.default": {
+      "description": "The fallback branch inside a Switch block.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "control.else": {
+      "description": "Executes nested steps when the preceding If is false.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "control.forEach": {
+      "description": "Iterates over a collection and executes nested steps for each item.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "collection": {
+          "type": "string",
+          "required": true
+        },
+        "variable": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "control.if": {
+      "description": "Executes nested steps only when the condition is true.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "condition": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "control.switch": {
+      "description": "Branches execution based on the value of an expression.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "expression": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "control.while": {
+      "description": "Repeats nested steps while the condition remains true.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "condition": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "mobile.clearText": {
+      "description": "Clears text from a mobile input field.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.closeApplication": {
+      "description": "Closes the current mobile application session.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "mobile.delay": {
+      "description": "Pauses execution for a fixed number of seconds.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "seconds": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "mobile.doubleTap": {
+      "description": "Double-taps on a mobile element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.dragAndDrop": {
+      "description": "Drags a mobile element and drops it onto another element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "destinationObjectId": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.executeMobileCommand": {
+      "description": "Executes a raw Appium mobile command.",
+      "requiresObject": false,
+      "returnType": "map",
+      "parameters": {
+        "command": {
+          "type": "string",
+          "required": true
+        },
+        "arguments": {
+          "type": "map",
+          "required": false
+        }
+      }
+    },
+    "mobile.getCurrentContext": {
+      "description": "Returns the current automation context handle.",
+      "requiresObject": false,
+      "returnType": "string",
+      "parameters": {}
+    },
+    "mobile.getDeviceHeight": {
+      "description": "Returns the height of the device screen in pixels.",
+      "requiresObject": false,
+      "returnType": "integer",
+      "parameters": {}
+    },
+    "mobile.getDeviceOrientation": {
+      "description": "Returns the current device orientation.",
+      "requiresObject": false,
+      "returnType": "string",
+      "parameters": {}
+    },
+    "mobile.getDeviceWidth": {
+      "description": "Returns the width of the device screen in pixels.",
+      "requiresObject": false,
+      "returnType": "integer",
+      "parameters": {}
+    },
+    "mobile.getText": {
+      "description": "Gets text from a mobile element.",
+      "requiresObject": true,
+      "returnType": "string",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.hideKeyboard": {
+      "description": "Hides the on-screen keyboard.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "mobile.longPress": {
+      "description": "Long-presses on a mobile element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "duration": {
+          "type": "integer",
+          "required": false,
+          "default": 2000
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.openNotifications": {
+      "description": "Opens the system notification shade (Android).",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "mobile.pressBack": {
+      "description": "Presses the device back button (Android).",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "mobile.scrollToText": {
+      "description": "Scrolls until the specified text is visible.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "text": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "mobile.sendKeys": {
+      "description": "Sends keystrokes to a mobile element without clearing it first.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.setDeviceOrientation": {
+      "description": "Sets the device orientation (PORTRAIT or LANDSCAPE).",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "orientation": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "mobile.setText": {
+      "description": "Enters text into a mobile input field.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.startApplication": {
+      "description": "Starts a mobile application session.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "appPath": {
+          "type": "string",
+          "required": false
+        },
+        "capabilities": {
+          "type": "map",
+          "required": false
+        }
+      }
+    },
+    "mobile.startExistingApplication": {
+      "description": "Starts an already-installed application by bundle ID or app package.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "bundleId": {
+          "type": "string",
+          "required": true
+        },
+        "capabilities": {
+          "type": "map",
+          "required": false
+        }
+      }
+    },
+    "mobile.swipe": {
+      "description": "Performs a swipe gesture.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "startX": {
+          "type": "number",
+          "required": true
+        },
+        "startY": {
+          "type": "number",
+          "required": true
+        },
+        "endX": {
+          "type": "number",
+          "required": true
+        },
+        "endY": {
+          "type": "number",
+          "required": true
+        }
+      }
+    },
+    "mobile.swipeWithDuration": {
+      "description": "Performs a swipe gesture with a custom duration.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "startX": {
+          "type": "number",
+          "required": true
+        },
+        "startY": {
+          "type": "number",
+          "required": true
+        },
+        "endX": {
+          "type": "number",
+          "required": true
+        },
+        "endY": {
+          "type": "number",
+          "required": true
+        },
+        "duration": {
+          "type": "integer",
+          "required": false,
+          "default": 500
+        }
+      }
+    },
+    "mobile.switchToNativeApp": {
+      "description": "Switches the automation context back to the native app.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "mobile.switchToWebView": {
+      "description": "Switches the automation context to a WebView.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "context": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "mobile.takeScreenshot": {
+      "description": "Captures a screenshot of the mobile device.",
+      "requiresObject": false,
+      "returnType": "string",
+      "parameters": {}
+    },
+    "mobile.tap": {
+      "description": "Taps on a mobile element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementAttributeValue": {
+      "description": "Verifies the value of a mobile element attribute.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "attribute": {
+          "type": "string",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementChecked": {
+      "description": "Verifies that a mobile element is checked/selected.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementExist": {
+      "description": "Verifies that a mobile element exists.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementHasAttribute": {
+      "description": "Verifies that a mobile element has an attribute.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "attribute": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementNotChecked": {
+      "description": "Verifies that a mobile element is not checked/selected.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementNotExist": {
+      "description": "Verifies that a mobile element does not exist.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementNotHasAttribute": {
+      "description": "Verifies that a mobile element does not have an attribute.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "attribute": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementNotVisible": {
+      "description": "Verifies that a mobile element is not visible.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementText": {
+      "description": "Verifies the text of a mobile element.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.verifyElementVisible": {
+      "description": "Verifies that a mobile element is visible.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.waitForElementAttributeValue": {
+      "description": "Waits until a mobile element attribute has the expected value.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "attribute": {
+          "type": "string",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.waitForElementHasAttribute": {
+      "description": "Waits until a mobile element has an attribute.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "attribute": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.waitForElementNotHasAttribute": {
+      "description": "Waits until a mobile element no longer has an attribute.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "attribute": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.waitForElementNotPresent": {
+      "description": "Waits until a mobile element is no longer present.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "mobile.waitForElementPresent": {
+      "description": "Waits until a mobile element is present.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "web.back": {
+      "description": "Navigates back in browser history.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "web.check": {
+      "description": "Checks a checkbox or radio button.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.clearText": {
+      "description": "Clears text from an input field.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.click": {
+      "description": "Clicks on an element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "strategy": {
+          "type": "string",
+          "required": false,
+          "default": "cssSelector"
+        }
+      }
+    },
+    "web.closeBrowser": {
+      "description": "Closes the browser.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "web.delay": {
+      "description": "Pauses execution for the specified seconds.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "seconds": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "web.doubleClick": {
+      "description": "Double-clicks on an element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.forward": {
+      "description": "Navigates forward in browser history.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "web.navigateToUrl": {
+      "description": "Navigates the current browser tab to a URL.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.openBrowser": {
+      "description": "Opens a Chromium-based browser.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "url": {
+          "type": "string",
+          "required": false
+        },
+        "headless": {
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      }
+    },
+    "web.refresh": {
+      "description": "Refreshes the current page.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {}
+    },
+    "web.rightClick": {
+      "description": "Right-clicks on an element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.selectOptionByIndex": {
+      "description": "Selects a dropdown option by index.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "web.selectOptionByLabel": {
+      "description": "Selects a dropdown option by visible label.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "label": {
+          "type": "string",
+          "required": true
+        },
+        "isRegex": {
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      }
+    },
+    "web.selectOptionByValue": {
+      "description": "Selects a dropdown option by value.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        },
+        "isRegex": {
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      }
+    },
+    "web.sendKeys": {
+      "description": "Sends keyboard input to an element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "text": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.setText": {
+      "description": "Sets text on an input element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "clear": {
+          "type": "boolean",
+          "required": false,
+          "default": true
+        }
+      }
+    },
+    "web.switchToWindowIndex": {
+      "description": "Switches to a browser window by index.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "index": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "web.switchToWindowTitle": {
+      "description": "Switches to a browser window by title.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "title": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.switchToWindowUrl": {
+      "description": "Switches to a browser window by URL.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.takeScreenshot": {
+      "description": "Captures a screenshot of the current page.",
+      "requiresObject": false,
+      "returnType": "string",
+      "parameters": {}
+    },
+    "web.uncheck": {
+      "description": "Unchecks a checkbox.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.uploadFile": {
+      "description": "Sets a file path on a file input element.",
+      "requiresObject": true,
+      "returnType": null,
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "filePath": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.verifyElementPresent": {
+      "description": "Verifies that an element is present in the DOM.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "web.waitForElementClickable": {
+      "description": "Waits until the element is present and actionable.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "web.waitForElementNotPresent": {
+      "description": "Waits until the element is no longer present in the DOM.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "web.waitForElementNotVisible": {
+      "description": "Waits until the element is no longer visible.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "web.waitForElementPresent": {
+      "description": "Waits until the element is present in the DOM.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "web.waitForElementVisible": {
+      "description": "Waits until the element is visible.",
+      "requiresObject": true,
+      "returnType": "boolean",
+      "parameters": {
+        "locator": {
+          "type": "string",
+          "required": true
+        },
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      }
+    },
+    "web.waitForPageLoad": {
+      "description": "Waits for the page to fully load.",
+      "requiresObject": false,
+      "returnType": null,
+      "parameters": {
+        "timeout": {
+          "type": "integer",
+          "required": false,
+          "default": 30
+        }
+      }
+    }
+  }
+}
