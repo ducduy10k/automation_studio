@@ -1975,13 +1975,22 @@ class _ParameterFieldState extends ConsumerState<_ParameterField> {
   @override
   void didUpdateWidget(covariant _ParameterField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.value?.toString() != widget.value?.toString()) {
+    if (oldWidget.value != widget.value) {
       final newText = _valueText;
-      if (_controller.text != newText) {
+      if (_controller.text != newText && !_representsSameJson(newText)) {
         _controller.removeListener(_onControllerChanged);
         _controller.text = newText;
         _controller.addListener(_onControllerChanged);
       }
+    }
+  }
+
+  bool _representsSameJson(String newText) {
+    if (widget.value is! Map && widget.value is! List) return false;
+    try {
+      return jsonEncode(jsonDecode(_controller.text)) == newText;
+    } on FormatException {
+      return false;
     }
   }
 
@@ -1991,7 +2000,12 @@ class _ParameterFieldState extends ConsumerState<_ParameterField> {
     super.dispose();
   }
 
-  String get _valueText => widget.value?.toString() ?? '';
+  String get _valueText {
+    final val = widget.value;
+    if (val == null) return '';
+    if (val is Map || val is List) return jsonEncode(val);
+    return val.toString();
+  }
 
   void _onControllerChanged() {
     final text = _controller.text;
@@ -2002,6 +2016,18 @@ class _ParameterFieldState extends ConsumerState<_ParameterField> {
         widget.onChanged(number);
       case KeywordValueType.boolean:
         break;
+      case KeywordValueType.map:
+      case KeywordValueType.list:
+        if (text.trim().isEmpty) {
+          widget.onChanged(null);
+        } else {
+          try {
+            final decoded = jsonDecode(text);
+            widget.onChanged(decoded);
+          } on FormatException {
+            widget.onChanged(text);
+          }
+        }
       default:
         widget.onChanged(text.isEmpty ? null : text);
     }

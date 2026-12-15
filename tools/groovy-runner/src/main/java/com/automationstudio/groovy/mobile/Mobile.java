@@ -4,6 +4,8 @@ import com.automationstudio.groovy.JsonProtocol;
 import com.automationstudio.groovy.TestObject;
 import com.automationstudio.groovy.drivers.AppiumDriverManager;
 import com.automationstudio.groovy.model.FailureHandling;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import org.openqa.selenium.By;
@@ -25,6 +27,10 @@ public final class Mobile {
     private static final AppiumDriverManager MANAGER = new AppiumDriverManager();
 
     private Mobile() {
+    }
+
+    public static void setVariables(Map<String, Object> variables) {
+        MANAGER.setVariables(variables);
     }
 
     public static void startApplication(String platform, Map<String, Object> capabilities) {
@@ -60,8 +66,12 @@ public final class Mobile {
         });
     }
 
+    public static void startApplication(String platform, String appPath, String capabilities) {
+        startApplication(platform, appPath, parseCapabilities(capabilities));
+    }
+
     public static void startExistingApplication(String platform, String bundleId) {
-        startExistingApplication(platform, bundleId, null);
+        startExistingApplication(platform, bundleId, (Map<String, Object>) null);
     }
 
     public static void startExistingApplication(String platform, String bundleId, Map<String, Object> capabilities) {
@@ -69,6 +79,46 @@ public final class Mobile {
             MANAGER.startSession(platform, bundleId, capabilities);
             return null;
         });
+    }
+
+    public static void startExistingApplication(String platform, String bundleId, String capabilities) {
+        startExistingApplication(platform, bundleId, parseCapabilities(capabilities));
+    }
+
+    private static Map<String, Object> parseCapabilities(String raw) {
+        Map<String, Object> result = new java.util.HashMap<>();
+        if (raw == null) {
+            return result;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) {
+            return result;
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            Map<String, Object> parsed = mapper.readValue(trimmed, new TypeReference<Map<String, Object>>() {});
+            if (parsed != null) {
+                return parsed;
+            }
+        } catch (Exception ignored) {
+            // Fall through to simple `{k: v}` parsing (e.g. Dart Map.toString()).
+        }
+        if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+            String inner = trimmed.substring(1, trimmed.length() - 1).trim();
+            if (!inner.isEmpty()) {
+                for (String part : inner.split(",")) {
+                    int idx = part.indexOf(':');
+                    if (idx > 0) {
+                        String key = part.substring(0, idx).trim();
+                        String val = part.substring(idx + 1).trim();
+                        if (!key.isEmpty()) {
+                            result.put(key, val);
+                        }
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     public static void closeApplication() {

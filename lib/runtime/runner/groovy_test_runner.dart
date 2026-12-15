@@ -157,12 +157,14 @@ class GroovyTestRunner {
     required this.javaPath,
     required this.runnerJarPath,
     this.projectPath,
+    this.appiumServerUrl,
   });
 
   final EventBus eventBus;
   final String javaPath;
   final String runnerJarPath;
   final String? projectPath;
+  final String? appiumServerUrl;
 
   Future<TestRunResult> runTestCase(
     TestCase testCase, {
@@ -193,6 +195,7 @@ class GroovyTestRunner {
       final classpath = [runnerJarPath, ...libJars].join(separator);
 
       final arguments = <String>[
+        if (appiumServerUrl != null) '-Dappium.serverUrl=$appiumServerUrl',
         '-cp',
         classpath,
         'com.automationstudio.groovy.GroovyRunner',

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../core/interfaces/test_case.dart';
 import '../../features/object_repository/models/test_object.dart';
 
@@ -437,13 +439,13 @@ class GroovyCodeGenerator {
     final capabilities = step.parameters['capabilities'];
 
     if (appPath != null && capabilities != null) {
-      return 'Mobile.startApplication($platform, ${_valueToGroovy(appPath)}, ${_valueToGroovy(capabilities)})';
+      return 'Mobile.startApplication($platform, ${_valueToGroovy(appPath)}, ${_capabilitiesToGroovy(capabilities)})';
     }
     if (appPath != null) {
       return 'Mobile.startApplication($platform, ${_valueToGroovy(appPath)})';
     }
     if (capabilities != null) {
-      return 'Mobile.startApplication($platform, ${_valueToGroovy(capabilities)})';
+      return 'Mobile.startApplication($platform, ${_capabilitiesToGroovy(capabilities)})';
     }
     return 'Mobile.startApplication($platform)';
   }
@@ -454,9 +456,127 @@ class GroovyCodeGenerator {
     final capabilities = step.parameters['capabilities'];
 
     if (capabilities != null) {
-      return 'Mobile.startExistingApplication($platform, $bundleId, ${_valueToGroovy(capabilities)})';
+      return 'Mobile.startExistingApplication($platform, $bundleId, ${_capabilitiesToGroovy(capabilities)})';
     }
     return 'Mobile.startExistingApplication($platform, $bundleId)';
+  }
+
+  /// Converts a capabilities [Map], variable reference, JSON string, or
+  /// Dart-style map string (e.g. `{deviceName: ${deviceName}}`) into a Groovy
+  /// map expression.
+  String _capabilitiesToGroovy(Object? capabilities) {
+    if (capabilities is Map) {
+      return _valueToGroovy(capabilities);
+    }
+    if (capabilities is String) {
+      final variableRef = _extractVariableReference(capabilities);
+      if (variableRef != null) {
+        return 'vars.$variableRef';
+      }
+      final parsed = _tryParseMapString(capabilities);
+      if (parsed != null) {
+        return _valueToGroovy(parsed);
+      }
+    }
+    return _valueToGroovy(capabilities);
+  }
+
+  Map<String, Object?>? _tryParseMapString(String raw) {
+    final trimmed = raw.trim();
+    if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null;
+
+    try {
+      final decoded = jsonDecode(trimmed);
+      if (decoded is Map) {
+        return decoded.map((k, v) => MapEntry(k.toString(), v));
+      }
+    } on FormatException {
+      // Fall through to Dart Map.toString() style parsing, e.g. `{deviceName: ${deviceName}}`.
+    }
+
+    final inner = trimmed.substring(1, trimmed.length - 1).trim();
+    if (inner.isEmpty) return <String, Object?>{};
+
+    final result = <String, Object?>{};
+    for (final part in _splitTopLevel(inner, ',')) {
+      final colonIdx = _indexOfTopLevel(part, ':');
+      if (colonIdx <= 0) return null;
+      final key = _unquote(part.substring(0, colonIdx).trim());
+      final valStr = part.substring(colonIdx + 1).trim();
+      if (key.isEmpty) return null;
+      result[key] = _parseScalarValue(valStr);
+    }
+    return result;
+  }
+
+  List<String> _splitTopLevel(String input, String separator) {
+    final parts = <String>[];
+    var depth = 0;
+    String? quote;
+    var start = 0;
+    for (var i = 0; i < input.length; i++) {
+      final ch = input[i];
+      if (quote != null) {
+        if (ch == quote && (i == 0 || input[i - 1] != r'\')) {
+          quote = null;
+        }
+        continue;
+      }
+      if (ch == '"' || ch == "'") {
+        quote = ch;
+      } else if (ch == '{' || ch == '[') {
+        depth++;
+      } else if (ch == '}' || ch == ']') {
+        depth--;
+      } else if (ch == separator && depth == 0) {
+        parts.add(input.substring(start, i));
+        start = i + 1;
+      }
+    }
+    parts.add(input.substring(start));
+    return parts;
+  }
+
+  int _indexOfTopLevel(String input, String target) {
+    var depth = 0;
+    String? quote;
+    for (var i = 0; i < input.length; i++) {
+      final ch = input[i];
+      if (quote != null) {
+        if (ch == quote && (i == 0 || input[i - 1] != r'\')) {
+          quote = null;
+        }
+        continue;
+      }
+      if (ch == '"' || ch == "'") {
+        quote = ch;
+      } else if (ch == '{' || ch == '[') {
+        depth++;
+      } else if (ch == '}' || ch == ']') {
+        depth--;
+      } else if (ch == target && depth == 0) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  String _unquote(String value) {
+    if (value.length >= 2 &&
+        ((value.startsWith('"') && value.endsWith('"')) ||
+            (value.startsWith("'") && value.endsWith("'")))) {
+      return value.substring(1, value.length - 1);
+    }
+    return value;
+  }
+
+  Object? _parseScalarValue(String raw) {
+    if (raw == 'null') return null;
+    if (raw == 'true') return true;
+    if (raw == 'false') return false;
+    final asNum = num.tryParse(raw);
+    if (asNum != null) return asNum;
+    return _unquote(raw);
   }
 
   String _buildApiSendRequest(TestStep step) {
@@ -607,6 +727,7 @@ class GroovyCodeGenerator {
       return "[$items]";
     }
     if (value is Map) {
+      if (value.isEmpty) return '[:]';
       final entries = value.entries
           .map((e) => '${_escapeIdentifier(e.key as String)}: ${_valueToGroovy(e.value)}')
           .join(', ');

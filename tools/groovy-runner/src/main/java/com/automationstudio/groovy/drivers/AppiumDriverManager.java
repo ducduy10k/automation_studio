@@ -15,6 +15,11 @@ import java.util.Map;
 public class AppiumDriverManager {
 
     private AppiumDriver driver;
+    private MobileSessionConfig config = new MobileSessionConfig(null);
+
+    public void setVariables(Map<String, Object> variables) {
+        config = new MobileSessionConfig(variables);
+    }
 
     public AppiumDriver getDriver() {
         if (driver == null) {
@@ -33,7 +38,7 @@ public class AppiumDriverManager {
 
     public void startSession(String platform, String bundleId, Map<String, Object> capabilities) {
         Map<String, Object> merged = capabilities == null ? new HashMap<>() : new HashMap<>(capabilities);
-        boolean isAndroid = platform.equalsIgnoreCase("android");
+        boolean isAndroid = config.resolvePlatform(platform).equals("android");
         merged.put(isAndroid ? "appium:appPackage" : "appium:bundleId", bundleId);
         startSession(platform, merged);
     }
@@ -42,18 +47,8 @@ public class AppiumDriverManager {
         String serverUrl = System.getProperty("appium.serverUrl", "http://localhost:4723");
         try {
             URI uri = URI.create(serverUrl);
-            Map<String, Object> merged = capabilities == null ? new HashMap<>() : new HashMap<>(capabilities);
-
-            // Default automationName if the user did not provide a non-empty one.
-            boolean hasAutomationName = merged.entrySet().stream()
-                    .anyMatch(e -> (e.getKey().equalsIgnoreCase("automationName")
-                            || e.getKey().equalsIgnoreCase("appium:automationName"))
-                            && e.getValue() != null
-                            && !e.getValue().toString().trim().isEmpty());
-            if (!hasAutomationName) {
-                String defaultAutomation = platform.equalsIgnoreCase("android") ? "UiAutomator2" : "XCUITest";
-                merged.put("appium:automationName", defaultAutomation);
-            }
+            platform = config.resolvePlatform(platform);
+            Map<String, Object> merged = config.capabilities(platform, capabilities);
 
             DesiredCaps desired = new DesiredCaps(merged);
 
@@ -68,7 +63,16 @@ public class AppiumDriverManager {
                     throw new IllegalArgumentException("Unsupported mobile platform: " + platform);
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to start Appium session: " + e.getMessage(), e);
+            StringBuilder detail = new StringBuilder(String.valueOf(e.getMessage()));
+            Throwable cause = e.getCause();
+            java.util.Set<Throwable> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            seen.add(e);
+            while (cause != null && seen.add(cause)) {
+                detail.append("\nCaused by: ").append(cause.getClass().getSimpleName())
+                        .append(": ").append(cause.getMessage());
+                cause = cause.getCause();
+            }
+            throw new RuntimeException("Failed to start Appium session at " + serverUrl + ": " + detail, e);
         }
     }
 

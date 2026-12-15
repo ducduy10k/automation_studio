@@ -635,5 +635,54 @@ void main() {
         contains("vars.userId = API.setVariableFromResponse('userId', '\$.data[0].id')"),
       );
     });
+
+    test('parses string-encoded capabilities into Groovy map literals', () {
+      final testCase = TestCase.create(
+        name: 'Mobile String Capabilities',
+        steps: const [
+          TestStep(
+            id: 's1',
+            keywordId: 'mobile.startApplication',
+            parameters: {
+              'platform': 'Android',
+              'appPath': 'com.example.app',
+              'capabilities': r'{deviceName: ${deviceName}}',
+            },
+          ),
+          TestStep(
+            id: 's2',
+            keywordId: 'mobile.startApplication',
+            parameters: {
+              'platform': 'android',
+              'appPath': 'com.example.app',
+              'capabilities': '{"deviceName": "Pixel 6", "noReset": true}',
+            },
+          ),
+          TestStep(
+            id: 's3',
+            keywordId: 'mobile.startExistingApplication',
+            parameters: {
+              'platform': 'android',
+              'bundleId': 'com.example.app',
+              'capabilities': <String, Object?>{},
+            },
+          ),
+        ],
+      );
+
+      final source = generator.generate(testCase);
+      expect(
+        source,
+        contains("Mobile.startApplication('Android', 'com.example.app', [deviceName: vars.deviceName])"),
+      );
+      expect(
+        source,
+        contains("Mobile.startApplication('android', 'com.example.app', [deviceName: 'Pixel 6', noReset: true])"),
+      );
+      expect(
+        source,
+        contains("Mobile.startExistingApplication('android', 'com.example.app', [:])"),
+      );
+    });
   });
 }

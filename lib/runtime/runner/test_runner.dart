@@ -221,6 +221,7 @@ class TestRunner {
       javaPath: javaPath,
       runnerJarPath: runnerJarPath,
       projectPath: projectPath,
+      appiumServerUrl: 'http://localhost:$appiumPort',
     );
 
     // Auto-start Appium for mobile test cases if it is not already running.

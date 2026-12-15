@@ -65,6 +65,7 @@ public class GroovyRunner {
         try {
             Map<String, TestObject> objects = loadObjects(objectsPath);
             Map<String, Object> variables = loadVariables(variablesPath);
+            Mobile.setVariables(variables);
 
             ObjectRepository objectRepository = new ObjectRepository(objects);
             ObjectRepository.setCurrent(objectRepository);
