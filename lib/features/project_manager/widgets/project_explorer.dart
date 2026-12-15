@@ -63,7 +63,8 @@ class _TreeItem {
 }
 
 class _ProjectTree extends ConsumerStatefulWidget {
-  const _ProjectTree({required this.projectPath, required this.projectName, super.key});
+  const _ProjectTree(
+      {required this.projectPath, required this.projectName, super.key});
 
   final String projectPath;
   final String projectName;
@@ -101,11 +102,13 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
 
   @override
   Widget build(BuildContext context) {
-    final visiblePaths = _searchQuery.isEmpty ? null : _computeVisiblePaths(
-          widget.projectPath,
-          widget.projectName,
-          false,
-        );
+    final visiblePaths = _searchQuery.isEmpty
+        ? null
+        : _computeVisiblePaths(
+            widget.projectPath,
+            widget.projectName,
+            false,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,9 +196,11 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     });
   }
 
-  String _configNodePath(String projectPath) => p.join(projectPath, '__config__');
+  String _configNodePath(String projectPath) =>
+      p.join(projectPath, '__config__');
 
-  bool _isConfigFile(String path) => _configFileNames.contains(p.basename(path));
+  bool _isConfigFile(String path) =>
+      _configFileNames.contains(p.basename(path));
 
   Set<String> _collectDirectoryPaths(String path) {
     final result = <String>{};
@@ -281,9 +286,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
             onTap: isDirectory
                 ? () => _toggleAndSelect(path)
                 : () => _select(path),
-            onDoubleTap: isDirectory
-                ? null
-                : () => _onOpen(context, path, isVirtual),
+            onDoubleTap:
+                isDirectory ? null : () => _onOpen(context, path, isVirtual),
             child: Container(
               padding: EdgeInsets.only(left: depth * 16.0 + 4, right: 4),
               color: isSelected
@@ -304,7 +308,9 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                   Icon(
                     isDirectory
                         ? (special?.folderIcon ??
-                            (isVirtual ? Icons.settings_outlined : Icons.folder_outlined))
+                            (isVirtual
+                                ? Icons.settings_outlined
+                                : Icons.folder_outlined))
                         : _fileIcon(path),
                     size: 18,
                     color: isDirectory ? null : _fileColor(path, context),
@@ -429,7 +435,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                 isDirectory: false,
               ))
           .toList();
-      items.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      items
+          .sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       return items;
     }
 
@@ -543,7 +550,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     void close() => entry.remove();
 
     final newType = special?.newItemType ?? _NewItemType.folder;
-    final newLabel = isDirectory && special != null ? 'Tạo ${special.newItemLabel}' : null;
+    final newLabel =
+        isDirectory && special != null ? 'Tạo ${special.newItemLabel}' : null;
 
     entry = OverlayEntry(
       builder: (menuContext) => Stack(
@@ -566,7 +574,10 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (isDirectory && !isVirtual) ...[
+                      if (isDirectory &&
+                          (special?.newItemType == _NewItemType.testCase ||
+                              special?.newItemType ==
+                                  _NewItemType.testObject)) ...[
                         _ContextMenuItem(
                           icon: Icons.create_new_folder_outlined,
                           label: 'Tạo thư mục',
@@ -575,119 +586,141 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
                             _onNewItem(context, path, _NewItemType.folder);
                           },
                         ),
-                        if (newLabel != null)
+                        _ContextMenuItem(
+                          icon: Icons.note_add_outlined,
+                          label: newLabel!,
+                          onTap: () {
+                            close();
+                            _onNewItem(context, path, newType);
+                          },
+                        ),
+                      ] else ...[
+                        if (isDirectory && !isVirtual) ...[
                           _ContextMenuItem(
-                            icon: Icons.note_add_outlined,
-                            label: newLabel,
+                            icon: Icons.create_new_folder_outlined,
+                            label: 'Tạo thư mục',
                             onTap: () {
                               close();
-                              _onNewItem(context, path, newType);
+                              _onNewItem(context, path, _NewItemType.folder);
                             },
                           ),
-                        const Divider(),
-                      ],
-                      if (special?.newItemType == _NewItemType.testCase && !isDirectory) ...[
+                          if (newLabel != null)
+                            _ContextMenuItem(
+                              icon: Icons.note_add_outlined,
+                              label: newLabel,
+                              onTap: () {
+                                close();
+                                _onNewItem(context, path, newType);
+                              },
+                            ),
+                          const Divider(),
+                        ],
+                        if (special?.newItemType == _NewItemType.testCase &&
+                            !isDirectory) ...[
+                          _ContextMenuItem(
+                            icon: Icons.play_arrow_outlined,
+                            label: 'Chạy test case',
+                            onTap: () {
+                              close();
+                              _onRunTestCase(path);
+                            },
+                          ),
+                          const Divider(),
+                        ],
+                        if (special?.newItemType == _NewItemType.testSuite &&
+                            !isDirectory) ...[
+                          _ContextMenuItem(
+                            icon: Icons.playlist_play_outlined,
+                            label: 'Chạy test suite',
+                            onTap: () {
+                              close();
+                              _onRunTestSuite(path);
+                            },
+                          ),
+                          const Divider(),
+                        ],
+                        if (!isVirtual)
+                          _ContextMenuItem(
+                            icon: Icons.open_in_new_outlined,
+                            label: 'Mở',
+                            onTap: () {
+                              close();
+                              _onOpen(context, path, isVirtual);
+                            },
+                          ),
+                        if (!isVirtual)
+                          _ContextMenuItem(
+                            icon: Icons.drive_file_rename_outline_outlined,
+                            label: 'Đổi tên',
+                            onTap: () {
+                              close();
+                              _onRename(context, path);
+                            },
+                          ),
+                        if (!isVirtual) ...[
+                          _ContextMenuItem(
+                            icon: Icons.copy_outlined,
+                            label: 'Sao chép',
+                            onTap: () {
+                              close();
+                              _onCopy(context, path);
+                            },
+                          ),
+                          _ContextMenuItem(
+                            icon: Icons.cut_outlined,
+                            label: 'Cắt',
+                            onTap: () {
+                              close();
+                              _onCut(context, path);
+                            },
+                          ),
+                        ],
                         _ContextMenuItem(
-                          icon: Icons.play_arrow_outlined,
-                          label: 'Chạy test case',
+                          icon: Icons.paste_outlined,
+                          label: 'Dán',
                           onTap: () {
                             close();
-                            _onRunTestCase(path);
+                            _onPaste(context, path);
                           },
                         ),
                         const Divider(),
-                      ],
-                      if (special?.newItemType == _NewItemType.testSuite && !isDirectory) ...[
+                        if (!isVirtual)
+                          _ContextMenuItem(
+                            icon: Icons.delete_outline,
+                            label: 'Xóa',
+                            onTap: () {
+                              close();
+                              _onDelete(context, path);
+                            },
+                          ),
                         _ContextMenuItem(
-                          icon: Icons.playlist_play_outlined,
-                          label: 'Chạy test suite',
+                          icon: Icons.refresh_outlined,
+                          label: 'Làm mới',
                           onTap: () {
                             close();
-                            _onRunTestSuite(path);
+                            setState(() {});
                           },
                         ),
                         const Divider(),
-                      ],
-                      if (!isVirtual)
+                        if (special?.newItemType == _NewItemType.testObject &&
+                            !isDirectory)
+                          _ContextMenuItem(
+                            icon: Icons.merge_outlined,
+                            label: 'Xem tham chiếu',
+                            onTap: () {
+                              close();
+                              _onShowReferences(context, path);
+                            },
+                          ),
                         _ContextMenuItem(
-                          icon: Icons.open_in_new_outlined,
-                          label: 'Mở',
+                          icon: Icons.folder_open_outlined,
+                          label: 'Mở thư mục chứa',
                           onTap: () {
                             close();
-                            _onOpen(context, path, isVirtual);
-                          },
-                        ),
-                      if (!isVirtual)
-                        _ContextMenuItem(
-                          icon: Icons.drive_file_rename_outline_outlined,
-                          label: 'Đổi tên',
-                          onTap: () {
-                            close();
-                            _onRename(context, path);
-                          },
-                        ),
-                      if (!isVirtual) ...[
-                        _ContextMenuItem(
-                          icon: Icons.copy_outlined,
-                          label: 'Sao chép',
-                          onTap: () {
-                            close();
-                            _onCopy(context, path);
-                          },
-                        ),
-                        _ContextMenuItem(
-                          icon: Icons.cut_outlined,
-                          label: 'Cắt',
-                          onTap: () {
-                            close();
-                            _onCut(context, path);
+                            _onOpenContainingFolder(context, path);
                           },
                         ),
                       ],
-                      _ContextMenuItem(
-                        icon: Icons.paste_outlined,
-                        label: 'Dán',
-                        onTap: () {
-                          close();
-                          _onPaste(context, path);
-                        },
-                      ),
-                      const Divider(),
-                      if (!isVirtual)
-                        _ContextMenuItem(
-                          icon: Icons.delete_outline,
-                          label: 'Xóa',
-                          onTap: () {
-                            close();
-                            _onDelete(context, path);
-                          },
-                        ),
-                      _ContextMenuItem(
-                        icon: Icons.refresh_outlined,
-                        label: 'Làm mới',
-                        onTap: () {
-                          close();
-                          setState(() {});
-                        },
-                      ),
-                      const Divider(),
-                      if (special?.newItemType == _NewItemType.testObject && !isDirectory)
-                        _ContextMenuItem(
-                          icon: Icons.merge_outlined,
-                          label: 'Xem tham chiếu',
-                          onTap: () {
-                            close();
-                            _onShowReferences(context, path);
-                          },
-                        ),
-                      _ContextMenuItem(
-                        icon: Icons.folder_open_outlined,
-                        label: 'Mở thư mục chứa',
-                        onTap: () {
-                          close();
-                          _onOpenContainingFolder(context, path);
-                        },
-                      ),
                     ],
                   ),
                 ),
@@ -782,7 +815,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final project = ref.read(currentProjectProvider);
       if (project == null) return;
 
-      final json = jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
+      final json =
+          jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
       final testCase = TestCase.fromJson(json);
 
       await ref.read(objectRepositoryProvider.notifier).loadObjects();
@@ -790,7 +824,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final objectMap = {for (final o in objects) o.id: o};
 
       ExecutionProfile? profile;
-      final profileFile = File(p.join(project.path, 'Profiles', 'default.json'));
+      final profileFile =
+          File(p.join(project.path, 'Profiles', 'default.json'));
       if (await profileFile.exists()) {
         profile = ExecutionProfile.fromJson(
           jsonDecode(await profileFile.readAsString()) as Map<String, dynamic>,
@@ -816,7 +851,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
         builder: (context, close) => InfoBar(
           title: Text(result.success ? 'Chạy thành công' : 'Chạy thất bại'),
           content: Text(result.error?.toString() ?? 'Hoàn thành'),
-          severity: result.success ? InfoBarSeverity.success : InfoBarSeverity.error,
+          severity:
+              result.success ? InfoBarSeverity.success : InfoBarSeverity.error,
           onClose: close,
         ),
       );
@@ -839,7 +875,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final project = ref.read(currentProjectProvider);
       if (project == null) return;
 
-      final suiteJson = jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
+      final suiteJson =
+          jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
       final suite = TestSuite.fromJson(suiteJson);
 
       final testCases = <TestCase>[];
@@ -848,7 +885,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
         await for (final entity in testCasesDir.list(recursive: true)) {
           if (entity is! File || !entity.path.endsWith('.json')) continue;
           try {
-            final tcJson = jsonDecode(await entity.readAsString()) as Map<String, dynamic>;
+            final tcJson =
+                jsonDecode(await entity.readAsString()) as Map<String, dynamic>;
             testCases.add(TestCase.fromJson(tcJson));
           } on Exception {
             // Bỏ qua file lỗi.
@@ -861,7 +899,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       final objectMap = {for (final o in objects) o.id: o};
 
       ExecutionProfile? profile;
-      final profileFile = File(p.join(project.path, 'Profiles', 'default.json'));
+      final profileFile =
+          File(p.join(project.path, 'Profiles', 'default.json'));
       if (await profileFile.exists()) {
         profile = ExecutionProfile.fromJson(
           jsonDecode(await profileFile.readAsString()) as Map<String, dynamic>,
@@ -888,7 +927,9 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
         builder: (context, close) => InfoBar(
           title: const Text('Chạy test suite xong'),
           content: Text('$passed/${results.length} test case thành công'),
-          severity: passed == results.length ? InfoBarSeverity.success : InfoBarSeverity.warning,
+          severity: passed == results.length
+              ? InfoBarSeverity.success
+              : InfoBarSeverity.warning,
           onClose: close,
         ),
       );
@@ -1087,7 +1128,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     if (clip == null || !clip.contains(':')) return;
     final mode = clip.split(':').first;
     final source = clip.substring(clip.indexOf(':') + 1);
-    if (FileSystemEntity.typeSync(source) == FileSystemEntityType.notFound) return;
+    if (FileSystemEntity.typeSync(source) == FileSystemEntityType.notFound)
+      return;
 
     final name = p.basename(source);
     final dest = p.join(targetPath, name);
@@ -1107,7 +1149,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     if (type == FileSystemEntityType.directory) {
       await Directory(dest).create(recursive: true);
       await for (final entity in Directory(source).list(recursive: false)) {
-        await _copyRecursive(entity.path, p.join(dest, p.basename(entity.path)));
+        await _copyRecursive(
+            entity.path, p.join(dest, p.basename(entity.path)));
       }
     } else {
       await File(source).copy(dest);
@@ -1119,7 +1162,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
       context: context,
       builder: (context) => ContentDialog(
         title: const Text('Xác nhận xóa'),
-        content: Text('Bạn có chắc muốn xóa "${p.basenameWithoutExtension(path)}"?'),
+        content:
+            Text('Bạn có chắc muốn xóa "${p.basenameWithoutExtension(path)}"?'),
         actions: [
           Button(
             onPressed: () => Navigator.pop(context, false),
@@ -1149,7 +1193,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
 
     String? objectId;
     String? objectName;
-    if (_isInsideObjectRepository(path) && !FileSystemEntity.isDirectorySync(path)) {
+    if (_isInsideObjectRepository(path) &&
+        !FileSystemEntity.isDirectorySync(path)) {
       try {
         final file = File(path);
         final content = await file.readAsString();
@@ -1186,7 +1231,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
           width: 520,
           height: 320,
           child: usages.isEmpty
-              ? const Center(child: Text('Object này chưa được dùng trong test case nào.'))
+              ? const Center(
+                  child: Text('Object này chưa được dùng trong test case nào.'))
               : ListView.builder(
                   itemCount: usages.length,
                   itemBuilder: (context, index) {
@@ -1214,7 +1260,8 @@ class _ProjectTreeState extends ConsumerState<_ProjectTree> {
     );
   }
 
-  Future<void> _onOpenContainingFolder(BuildContext context, String path) async {
+  Future<void> _onOpenContainingFolder(
+      BuildContext context, String path) async {
     final dir = FileSystemEntity.isDirectorySync(path) ? path : p.dirname(path);
     final uri = Uri.directory(dir);
     if (await canLaunchUrl(uri)) {
@@ -1323,7 +1370,8 @@ class _ContextMenuItemState extends State<_ContextMenuItem> {
             children: [
               Icon(widget.icon, size: 16),
               const SizedBox(width: 10),
-              Text(widget.label, style: FluentTheme.of(context).typography.body!),
+              Text(widget.label,
+                  style: FluentTheme.of(context).typography.body!),
             ],
           ),
         ),

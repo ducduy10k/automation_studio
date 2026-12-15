@@ -65,7 +65,6 @@ class TestCaseDesignerScreen extends ConsumerWidget {
       ),
     );
   }
-
 }
 
 class _TestCaseEditor extends ConsumerStatefulWidget {
@@ -172,7 +171,11 @@ class _TestCaseEditorState extends ConsumerState<_TestCaseEditor> {
   }
 
   Widget _buildToolbar(TestCase testCase) {
-    final isDirty = ref.watch(testCaseEditorProvider(widget.filePath)).valueOrNull?.isDirty ?? false;
+    final isDirty = ref
+            .watch(testCaseEditorProvider(widget.filePath))
+            .valueOrNull
+            ?.isDirty ??
+        false;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -248,7 +251,8 @@ class _TestCaseEditorState extends ConsumerState<_TestCaseEditor> {
       final objectMap = {for (final o in objects) o.id: o};
 
       ExecutionProfile? profile;
-      final profileFile = File(p.join(project.path, 'Profiles', 'default.json'));
+      final profileFile =
+          File(p.join(project.path, 'Profiles', 'default.json'));
       if (await profileFile.exists()) {
         profile = ExecutionProfile.fromJson(
           jsonDecode(await profileFile.readAsString()) as Map<String, dynamic>,
@@ -274,7 +278,8 @@ class _TestCaseEditorState extends ConsumerState<_TestCaseEditor> {
         builder: (context, close) => InfoBar(
           title: Text(result.success ? 'Chạy thành công' : 'Chạy thất bại'),
           content: Text(result.error?.toString() ?? 'Hoàn thành'),
-          severity: result.success ? InfoBarSeverity.success : InfoBarSeverity.error,
+          severity:
+              result.success ? InfoBarSeverity.success : InfoBarSeverity.error,
           onClose: close,
         ),
       );
@@ -291,7 +296,6 @@ class _TestCaseEditorState extends ConsumerState<_TestCaseEditor> {
       );
     }
   }
-
 }
 
 class _RunLogPanel extends ConsumerStatefulWidget {
@@ -327,7 +331,8 @@ class _RunLogPanelState extends ConsumerState<_RunLogPanel> {
       final ts = entry.timestamp;
       final time =
           '${ts.hour.toString().padLeft(2, '0')}:${ts.minute.toString().padLeft(2, '0')}:${ts.second.toString().padLeft(2, '0')}.${ts.millisecond.toString().padLeft(3, '0')}';
-      buffer.writeln('[$time] ${entry.level.name.toUpperCase()}: ${entry.message}');
+      buffer.writeln(
+          '[$time] ${entry.level.name.toUpperCase()}: ${entry.message}');
     }
     await Clipboard.setData(ClipboardData(text: buffer.toString()));
     if (mounted) {
@@ -398,7 +403,8 @@ class _RunLogPanelState extends ConsumerState<_RunLogPanel> {
           const Divider(),
           Expanded(
             child: logs.isEmpty
-                ? const Center(child: Text('Chạy test case để xem nhật ký tại đây'))
+                ? const Center(
+                    child: Text('Chạy test case để xem nhật ký tại đây'))
                 : ListView.builder(
                     controller: _scrollController,
                     itemCount: logs.length,
@@ -497,23 +503,19 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
   String? _selectedStepId;
   String _searchQuery = '';
   bool _showKeywords = false;
+  bool _detailPanelOpen = false;
 
-  late final MultiSplitViewController _horizontalController;
+  late final TextEditingController _keywordSearchController;
 
   @override
   void initState() {
     super.initState();
-    _horizontalController = MultiSplitViewController(
-      areas: [
-        Area(size: 240, min: 180),
-        Area(flex: 1, min: 200),
-      ],
-    );
+    _keywordSearchController = TextEditingController();
   }
 
   @override
   void dispose() {
-    _horizontalController.dispose();
+    _keywordSearchController.dispose();
     super.dispose();
   }
 
@@ -525,18 +527,6 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
       return const Center(child: ProgressRing());
     }
 
-    final body = _showKeywords
-        ? MultiSplitView(
-            controller: _horizontalController,
-            builder: (context, area) {
-              if (area.index == 0) {
-                return _buildKeywordsPanel();
-              }
-              return _buildCenterPanel(testCase);
-            },
-          )
-        : _buildCenterPanel(testCase);
-
     return DragTarget<String>(
       onAcceptWithDetails: (details) => _addStep(ref, testCase, details.data),
       builder: (context, candidateData, rejectedData) {
@@ -544,7 +534,21 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
           color: candidateData.isNotEmpty
               ? FluentTheme.of(context).accentColor.withValues(alpha: 0.05)
               : null,
-          child: body,
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                width: _showKeywords ? 260 : 0,
+                child: _showKeywords
+                    ? ClipRect(child: _buildKeywordsPanel())
+                    : const SizedBox.shrink(),
+              ),
+              Expanded(
+                child: _buildCenterPanel(testCase),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -553,22 +557,22 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
   Widget _buildKeywordsPanel() {
     final keywords = KeywordRegistry.all;
     final categories = KeywordRegistry.categories;
+    final query = _keywordSearchController.text.toLowerCase();
 
     return Card(
+      margin: const EdgeInsets.only(right: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
+            child: Row(
               children: [
-                Text(
-                  'Keywords',
-                  style: FluentTheme.of(context).typography.bodyStrong!,
+                Expanded(
+                  child: Text(
+                    'Thư viện keyword',
+                    style: FluentTheme.of(context).typography.bodyStrong!,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, size: 14),
@@ -577,24 +581,51 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: TextBox(
+              controller: _keywordSearchController,
+              placeholder: 'Tìm keyword...',
+              prefix: const Icon(Icons.search, size: 14),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
           const Divider(),
           Expanded(
             child: ListView.builder(
               itemCount: categories.length,
               itemBuilder: (context, catIndex) {
                 final category = categories[catIndex];
-                final categoryKeywords =
-                    keywords.where((k) => k.category == category).toList();
+                final categoryKeywords = keywords
+                    .where((k) =>
+                        k.category == category &&
+                        (query.isEmpty ||
+                            k.displayName.toLowerCase().contains(query) ||
+                            k.description.toLowerCase().contains(query)))
+                    .toList();
+                if (categoryKeywords.isEmpty) {
+                  return const SizedBox.shrink();
+                }
                 return Expander(
-                  header: Text(category),
-                  initiallyExpanded: category.toLowerCase().contains('web'),
+                  header: Row(
+                    children: [
+                      Icon(
+                        _keywordCategoryIcon(category),
+                        size: 14,
+                        color: _keywordCategoryColor(context, category),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(category),
+                    ],
+                  ),
+                  initiallyExpanded: query.isNotEmpty ||
+                      category.toLowerCase().contains('web'),
                   content: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: categoryKeywords.map((keyword) {
                       return _KeywordDraggable(
                         keyword: keyword,
-                        onHover: (id) =>
-                            setState(() => _hoveredKeywordId = id),
+                        onHover: (id) => setState(() => _hoveredKeywordId = id),
                         onHoverEnd: () =>
                             setState(() => _hoveredKeywordId = null),
                         isHovered: _hoveredKeywordId == keyword.id,
@@ -611,18 +642,93 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
   }
 
   Widget _buildCenterPanel(TestCase testCase) {
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      children: [
+        Expanded(
+          child: Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildToolbar(),
+                const Divider(),
+                Expanded(
+                  child: _buildStepList(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          width: _detailPanelOpen && _selectedStepId != null ? 380 : 0,
+          child: _selectedStepId != null
+              ? ClipRect(
+                  child: Card(
+                    margin: const EdgeInsets.only(left: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildDetailHeader(testCase),
+                        const Divider(),
+                        Expanded(
+                          child: _StepDetailEditor(
+                            filePath: widget.filePath,
+                            stepId: _selectedStepId!,
+                            onChanged: _syncScript,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailHeader(TestCase testCase) {
+    final theme = FluentTheme.of(context);
+    final step = testCase.steps.cast<TestStep?>().firstWhere(
+          (s) => s?.id == _selectedStepId,
+          orElse: () => null,
+        );
+    final keyword = step != null ? KeywordRegistry.get(step.keywordId) : null;
+    final categoryColor = _keywordCategoryColor(context, keyword?.category);
+
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
         children: [
-          _buildToolbar(),
-          const Divider(),
+          Icon(
+            _keywordCategoryIcon(keyword?.category),
+            size: 16,
+            color: categoryColor,
+          ),
+          const SizedBox(width: 8),
           Expanded(
-            child: _buildStepList(),
+            child: Text(
+              keyword?.displayName ?? 'Chi tiết bước',
+              style: theme.typography.bodyStrong,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.close, size: 14),
+            onPressed: _closeDetailPanel,
           ),
         ],
       ),
     );
+  }
+
+  void _closeDetailPanel() {
+    setState(() {
+      _detailPanelOpen = false;
+      _selectedStepId = null;
+    });
   }
 
   Widget _buildStepList() {
@@ -630,11 +736,18 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
       filePath: widget.filePath,
       searchQuery: _searchQuery,
       selectedStepId: _selectedStepId,
-      onEdit: _showStepDetail,
-      onSelect: (id) => setState(() => _selectedStepId = id),
+      onEdit: _selectStep,
+      onSelect: _selectStep,
       onSelectedChanged: () => setState(() {}),
       onStepsChanged: _syncScript,
     );
+  }
+
+  void _selectStep(String? id) {
+    setState(() {
+      _selectedStepId = id;
+      _detailPanelOpen = id != null;
+    });
   }
 
   Widget _buildToolbar() {
@@ -645,6 +758,20 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
         runSpacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
+          Button(
+            onPressed: () => setState(() => _showKeywords = !_showKeywords),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _showKeywords ? Icons.chevron_left : Icons.chevron_right,
+                  size: 14,
+                ),
+                const SizedBox(width: 4),
+                Text(_showKeywords ? 'Ẩn thư viện' : 'Thư viện'),
+              ],
+            ),
+          ),
           FilledButton(
             onPressed: () => _showKeywordPicker(),
             child: const Row(
@@ -679,35 +806,15 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
       builder: (context) => const _KeywordPickerDialog(),
     );
     if (keywordId == null || keywordId.isEmpty) return;
-    _addStep(ref, ref.read(testCaseEditorProvider(widget.filePath)).valueOrNull?.testCase, keywordId);
+    _addStep(
+        ref,
+        ref.read(testCaseEditorProvider(widget.filePath)).valueOrNull?.testCase,
+        keywordId);
   }
 
-  Future<void> _showStepDetail(String? stepId) async {
+  void _showStepDetail(String? stepId) {
     if (stepId == null) return;
-    setState(() => _selectedStepId = stepId);
-    await showDialog<void>(
-      context: context,
-      builder: (context) => ContentDialog(
-        title: const Text('Chi tiết bước'),
-        content: SizedBox(
-          width: 640,
-          child: _StepDetailEditor(
-            filePath: widget.filePath,
-            stepId: stepId,
-            onChanged: _syncScript,
-          ),
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
-    if (mounted) {
-      setState(() => _selectedStepId = null);
-    }
+    _selectStep(stepId);
   }
 
   void _moveSelectedUp() {
@@ -730,9 +837,9 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
     final newIndex = index + delta;
     if (newIndex < 0 || newIndex >= steps.length) return;
     ref.read(testCaseEditorProvider(widget.filePath).notifier).moveStep(
-      index,
-      newIndex + (delta > 0 ? 1 : 0),
-    );
+          index,
+          newIndex + (delta > 0 ? 1 : 0),
+        );
   }
 
   Future<void> _editTags() async {
@@ -797,7 +904,7 @@ class _ManualEditorState extends ConsumerState<_ManualEditor> {
     if (updated != null) {
       final steps = updated.steps;
       if (steps.isNotEmpty) {
-        setState(() => _selectedStepId = steps.last.id);
+        _selectStep(steps.last.id);
       }
     }
     _syncScript();
@@ -865,8 +972,7 @@ class _KeywordPickerDialogState extends State<_KeywordPickerDialog> {
                 ...categories.map((c) => _CategoryChip(
                       label: c,
                       selected: _selectedCategory == c,
-                      onSelected: () =>
-                          setState(() => _selectedCategory = c),
+                      onSelected: () => setState(() => _selectedCategory = c),
                     )),
               ],
             ),
@@ -1033,8 +1139,9 @@ class _StepListViewState extends ConsumerState<_StepListView> {
             allSteps.indexWhere((s) => s.id == steps[oldIndex].id);
         final actualNewIndex =
             allSteps.indexWhere((s) => s.id == steps[newIndex].id);
-        ref.read(testCaseEditorProvider(widget.filePath).notifier).moveStep(
-            actualOldIndex, actualNewIndex);
+        ref
+            .read(testCaseEditorProvider(widget.filePath).notifier)
+            .moveStep(actualOldIndex, actualNewIndex);
       },
       itemBuilder: (context, index) {
         final step = steps[index];
@@ -1345,12 +1452,12 @@ class _StepTile extends ConsumerWidget {
     final theme = FluentTheme.of(context);
     final keyword = KeywordRegistry.get(step.keywordId);
     final keywordDisplay = keyword?.displayName ?? step.keywordId;
+    final category = keyword?.category;
+    final categoryColor = _keywordCategoryColor(context, category);
 
     return GestureDetector(
-      onTap: () {
-        onSelect();
-        onEdit();
-      },
+      onTap: onSelect,
+      onDoubleTap: onEdit,
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
         decoration: isSelected
@@ -1362,7 +1469,7 @@ class _StepTile extends ConsumerWidget {
         child: Card(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1372,8 +1479,12 @@ class _StepTile extends ConsumerWidget {
                 ),
                 const SizedBox(width: 6),
                 SizedBox(
-                  width: 26,
-                  child: Text('${index + 1}'),
+                  width: 24,
+                  child: Text(
+                    '${index + 1}',
+                    style: theme.typography.body!
+                        .copyWith(color: theme.inactiveColor),
+                  ),
                 ),
                 Checkbox(
                   checked: step.enabled,
@@ -1383,7 +1494,21 @@ class _StepTile extends ConsumerWidget {
                         .setStepEnabled(step.id, value ?? true);
                   },
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: categoryColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Icon(
+                    _keywordCategoryIcon(category),
+                    size: 16,
+                    color: categoryColor,
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1403,7 +1528,7 @@ class _StepTile extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       _buildMetaRow(context, ref),
                     ],
                   ),
@@ -1447,8 +1572,9 @@ class _StepTile extends ConsumerWidget {
 
   Widget _buildMetaRow(BuildContext context, WidgetRef ref) {
     final theme = FluentTheme.of(context);
-    final entries =
-        step.parameters.entries.where((e) => e.value != null).toList();
+    final entries = step.parameters.entries
+        .where((e) => e.value != null && e.value.toString().isNotEmpty)
+        .toList();
 
     TestObject? object;
     if (step.objectId != null) {
@@ -1465,43 +1591,111 @@ class _StepTile extends ConsumerWidget {
 
     final children = <Widget>[];
     if (object != null) {
-      children.add(Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.account_tree, size: 12, color: theme.accentColor),
-          const SizedBox(width: 4),
-          Text(
-            object.name,
-            style: theme.typography.caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+      children.add(_buildMetaChip(
+        context,
+        icon: Icons.account_tree,
+        text: object.name,
+        color: theme.accentColor,
       ));
     }
-    if (entries.isNotEmpty) {
-      children.add(Text(
-        entries.map((e) => '${e.key}: ${e.value}').join(' | '),
-        style: theme.typography.caption,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+    for (final entry in entries) {
+      children.add(_buildMetaChip(
+        context,
+        icon: Icons.tune,
+        text: '${entry.key}: ${entry.value}',
+        color: theme.inactiveColor,
       ));
     }
     if (step.outputVariable != null) {
-      children.add(Text(
-        '→ ${step.outputVariable}',
-        style: theme.typography.caption!.copyWith(color: theme.accentColor),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      children.add(_buildMetaChip(
+        context,
+        icon: Icons.output,
+        text: '→ ${step.outputVariable}',
+        color: theme.accentColor,
       ));
     }
 
     if (children.isEmpty) return const SizedBox.shrink();
     return Wrap(
-      spacing: 12,
-      runSpacing: 2,
+      spacing: 8,
+      runSpacing: 4,
       children: children,
     );
+  }
+
+  Widget _buildMetaChip(
+    BuildContext context, {
+    required IconData icon,
+    required String text,
+    required Color color,
+  }) {
+    final theme = FluentTheme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: color),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: theme.typography.caption!.copyWith(
+              color: color,
+              fontSize: 11,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+IconData _keywordCategoryIcon(String? category) {
+  switch (category?.toLowerCase()) {
+    case 'web':
+      return Icons.web;
+    case 'mobile':
+      return Icons.phone_android;
+    case 'api':
+      return Icons.api;
+    case 'database':
+      return Icons.storage;
+    case 'file':
+      return Icons.folder;
+    case 'logic':
+      return Icons.call_split;
+    case 'utility':
+      return Icons.build;
+    default:
+      return Icons.label_outline;
+  }
+}
+
+Color _keywordCategoryColor(BuildContext context, String? category) {
+  switch (category?.toLowerCase()) {
+    case 'web':
+      return Colors.blue;
+    case 'mobile':
+      return Colors.teal;
+    case 'api':
+      return Colors.orange;
+    case 'database':
+      return Colors.purple;
+    case 'file':
+      return Colors.yellow;
+    case 'logic':
+      return Colors.teal;
+    case 'utility':
+      return Colors.grey;
+    default:
+      return FluentTheme.of(context).accentColor;
   }
 }
 
@@ -1603,28 +1797,47 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildKeywordSelector(step),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             if (keyword?.requiresObject ?? false) ...[
+              _buildSectionTitle('Đối tượng'),
               _buildObjectRow(step),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
             ],
             if (keyword != null && keyword.parameters.isNotEmpty) ...[
+              _buildSectionTitle('Tham số'),
               _buildParameterFields(step, keyword),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
             ],
             if (keyword?.returnType != null) ...[
+              _buildSectionTitle('Lưu kết quả'),
               _buildOutputRow(step),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
             ],
+            _buildSectionTitle('Thời gian chờ'),
             _buildTimeoutRow(step),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             if (keyword?.returnType != null) ...[
+              _buildSectionTitle('Kiểm chứng'),
               _buildExpectedValueRow(step),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
             ],
+            _buildSectionTitle('Tùy chọn'),
             _buildOptionsRow(step),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        title,
+        style: FluentTheme.of(context).typography.caption!.copyWith(
+              fontWeight: FontWeight.w600,
+              color: FluentTheme.of(context).accentColor,
+            ),
       ),
     );
   }
@@ -1713,7 +1926,10 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
               onPressed: () {
                 ref
                     .read(testCaseEditorProvider(widget.filePath).notifier)
-                    .setStepObject(step.id, null,);
+                    .setStepObject(
+                      step.id,
+                      null,
+                    );
                 widget.onChanged?.call();
               },
             ),
@@ -1774,12 +1990,9 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
         child: Text('Lưu vào:'),
       ),
       onChanged: (value) {
-        ref
-            .read(testCaseEditorProvider(widget.filePath).notifier)
-            .updateStep(
+        ref.read(testCaseEditorProvider(widget.filePath).notifier).updateStep(
               step.id,
-              (s) => s.copyWith(
-                  outputVariable: value.isEmpty ? null : value),
+              (s) => s.copyWith(outputVariable: value.isEmpty ? null : value),
             );
         widget.onChanged?.call();
       },
@@ -1793,9 +2006,7 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
       keyboardType: TextInputType.number,
       onChanged: (value) {
         final ms = int.tryParse(value);
-        ref
-            .read(testCaseEditorProvider(widget.filePath).notifier)
-            .updateStep(
+        ref.read(testCaseEditorProvider(widget.filePath).notifier).updateStep(
               step.id,
               (s) => s.copyWith(timeoutMs: ms),
             );
@@ -1803,6 +2014,7 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
       },
     );
   }
+
   Widget _buildExpectedValueRow(TestStep step) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1849,6 +2061,7 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
       ],
     );
   }
+
   Widget _buildOptionsRow(TestStep step) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1902,7 +2115,10 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
               onChanged: (value) {
                 ref
                     .read(testCaseEditorProvider(widget.filePath).notifier)
-                    .setStepEnabled(step.id, value,);
+                    .setStepEnabled(
+                      step.id,
+                      value,
+                    );
                 widget.onChanged?.call();
               },
               content: Text(step.enabled ? 'Bật' : 'Tắt'),
@@ -1912,6 +2128,7 @@ class _StepDetailEditorState extends ConsumerState<_StepDetailEditor> {
       ],
     );
   }
+
   String _assertionLabel(AssertionCondition condition) {
     switch (condition) {
       case AssertionCondition.equals:
@@ -1975,22 +2192,13 @@ class _ParameterFieldState extends ConsumerState<_ParameterField> {
   @override
   void didUpdateWidget(covariant _ParameterField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value) {
+    if (oldWidget.value?.toString() != widget.value?.toString()) {
       final newText = _valueText;
-      if (_controller.text != newText && !_representsSameJson(newText)) {
+      if (_controller.text != newText) {
         _controller.removeListener(_onControllerChanged);
         _controller.text = newText;
         _controller.addListener(_onControllerChanged);
       }
-    }
-  }
-
-  bool _representsSameJson(String newText) {
-    if (widget.value is! Map && widget.value is! List) return false;
-    try {
-      return jsonEncode(jsonDecode(_controller.text)) == newText;
-    } on FormatException {
-      return false;
     }
   }
 
@@ -2000,12 +2208,7 @@ class _ParameterFieldState extends ConsumerState<_ParameterField> {
     super.dispose();
   }
 
-  String get _valueText {
-    final val = widget.value;
-    if (val == null) return '';
-    if (val is Map || val is List) return jsonEncode(val);
-    return val.toString();
-  }
+  String get _valueText => widget.value?.toString() ?? '';
 
   void _onControllerChanged() {
     final text = _controller.text;
@@ -2016,18 +2219,6 @@ class _ParameterFieldState extends ConsumerState<_ParameterField> {
         widget.onChanged(number);
       case KeywordValueType.boolean:
         break;
-      case KeywordValueType.map:
-      case KeywordValueType.list:
-        if (text.trim().isEmpty) {
-          widget.onChanged(null);
-        } else {
-          try {
-            final decoded = jsonDecode(text);
-            widget.onChanged(decoded);
-          } on FormatException {
-            widget.onChanged(text);
-          }
-        }
       default:
         widget.onChanged(text.isEmpty ? null : text);
     }
