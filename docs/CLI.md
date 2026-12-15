@@ -52,16 +52,18 @@ Có sẵn script build cho từng platform trong thư mục `scripts/`:
 Kết quả:
 
 ```text
-build/macos/Build/Products/Release/Automation Studio.app
+build/macos/Build/Products/Release/automation_studio.app
 build/macos/Automation Studio.dmg
 ```
+
+Script đọc tên `.app` từ metadata Flutter và ký lại bundle sau khi thêm CLI/JAR. Mặc định dùng chữ ký ad-hoc cho bản build local; có thể truyền identity qua `AUTOMATION_STUDIO_CODESIGN_IDENTITY`.
 
 `.dmg` đã chứa sẵn app bundle và shortcut `Applications` để ngưởi dùng kéo thả.
 
 Nội dung `.app`:
 
 ```text
-Automation Studio.app/
+automation_studio.app/
   Contents/MacOS/
     automation_studio        ← Flutter GUI
     automation_studio_cli    ← CLI headless
@@ -73,7 +75,7 @@ Automation Studio.app/
 Sau khi cài đặt:
 
 ```bash
-ln -s /Applications/Automation\ Studio.app/Contents/MacOS/automation_studio_cli \
+ln -s /Applications/automation_studio.app/Contents/MacOS/automation_studio_cli \
       /usr/local/bin/automation_studio
 ```
 

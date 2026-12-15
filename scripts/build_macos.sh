@@ -2,7 +2,7 @@
 # Build and bundle Automation Studio for macOS including the headless CLI.
 #
 # Output:
-#   build/macos/Build/Products/Release/Automation Studio.app
+#   build/macos/Build/Products/Release/automation_studio.app
 #   build/macos/Automation Studio.dmg
 #
 # The resulting .app contains:
@@ -12,7 +12,7 @@
 #   Contents/Resources/tools/               Groovy runner JAR
 #
 # After installation, create a symlink manually or via installer post-install:
-#   ln -s /Applications/Automation\ Studio.app/Contents/MacOS/automation_studio_cli \
+#   ln -s /Applications/automation_studio.app/Contents/MacOS/automation_studio_cli \
 #         /usr/local/bin/automation_studio
 
 set -euo pipefail
@@ -21,8 +21,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 APP_NAME="Automation Studio"
-BUNDLE_NAME="${APP_NAME}.app"
-FLUTTER_OUTPUT_DIR="$PROJECT_ROOT/build/macos/Build/Products/Release/$BUNDLE_NAME"
+APP_CODESIGN_IDENTITY="${AUTOMATION_STUDIO_CODESIGN_IDENTITY:--}"
+FLUTTER_PRODUCTS_DIR="$PROJECT_ROOT/build/macos/Build/Products/Release"
 CLI_BUILD_DIR="$PROJECT_ROOT/build/cli"
 RUNNER_JAR="$PROJECT_ROOT/tools/groovy-runner/target/groovy-runner-0.1.0.jar"
 
@@ -49,6 +49,27 @@ fi
 # ---------------------------------------------------------------------------
 echo "==> Building Flutter macOS app..."
 flutter build macos --release
+
+# Flutter records Xcode's actual product name here. The installer volume's
+# display name (APP_NAME) can differ from the generated .app filename.
+APP_FILENAME_FILE="$PROJECT_ROOT/macos/Flutter/ephemeral/.app_filename"
+if [[ ! -f "$APP_FILENAME_FILE" ]]; then
+  echo "ERROR: Flutter app filename metadata not found at $APP_FILENAME_FILE" >&2
+  exit 1
+fi
+BUNDLE_NAME="$(tr -d '\r\n' < "$APP_FILENAME_FILE")"
+case "$BUNDLE_NAME" in
+  ''|*/*|*\\*|.app|..app)
+    echo "ERROR: Invalid Flutter app filename: $BUNDLE_NAME" >&2
+    exit 1
+    ;;
+  *.app) ;;
+  *)
+    echo "ERROR: Expected a .app product, got: $BUNDLE_NAME" >&2
+    exit 1
+    ;;
+esac
+FLUTTER_OUTPUT_DIR="$FLUTTER_PRODUCTS_DIR/$BUNDLE_NAME"
 
 if [[ ! -d "$FLUTTER_OUTPUT_DIR" ]]; then
   echo "ERROR: Flutter build output not found at $FLUTTER_OUTPUT_DIR" >&2
@@ -96,7 +117,16 @@ cp "$RUNNER_JAR" "$TOOLS_DIR/groovy-runner-0.1.0.jar"
 # ---------------------------------------------------------------------------
 # 5. Verify bundle
 # ---------------------------------------------------------------------------
+echo "==> Signing assembled app bundle..."
+# Adding the CLI and JAR changes Flutter's sealed resources. Re-sign the root
+# bundle while retaining its existing entitlements and executable flags.
+# Local builds use ad-hoc signing; a release identity can be supplied via env.
+codesign --force --sign "$APP_CODESIGN_IDENTITY" \
+  --preserve-metadata=entitlements,requirements,flags \
+  "$FLUTTER_OUTPUT_DIR"
+
 echo "==> Verifying bundle..."
+codesign --verify --deep --strict "$FLUTTER_OUTPUT_DIR"
 "$MACOS_DIR/automation_studio_cli" --version >/dev/null 2>&1 || {
   echo "ERROR: CLI binary failed to launch inside bundle" >&2
   exit 1
@@ -139,7 +169,7 @@ echo "  open \"$DMG_PATH\""
 echo "  drag $BUNDLE_NAME to Applications"
 echo ""
 echo "Or via command line:"
-echo "  rm -rf /Applications/$BUNDLE_NAME"
+echo "  rm -rf \"/Applications/$BUNDLE_NAME\""
 echo "  cp -R \"$FLUTTER_OUTPUT_DIR\" /Applications/"
 echo "  ln -sf \"/Applications/$BUNDLE_NAME/Contents/MacOS/automation_studio_cli\" /usr/local/bin/automation_studio"
 echo ""
