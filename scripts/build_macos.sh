@@ -25,6 +25,19 @@ APP_CODESIGN_IDENTITY="${AUTOMATION_STUDIO_CODESIGN_IDENTITY:--}"
 FLUTTER_PRODUCTS_DIR="$PROJECT_ROOT/build/macos/Build/Products/Release"
 CLI_BUILD_DIR="$PROJECT_ROOT/build/cli"
 RUNNER_JAR="$PROJECT_ROOT/tools/groovy-runner/target/groovy-runner-0.1.0.jar"
+# Ensure Xcode bundles this build's runner even if the shell has an old override.
+export AUTOMATION_STUDIO_RUNNER_JAR="$RUNNER_JAR"
+
+if [[ "$(uname -s)" != Darwin ]]; then
+  echo "ERROR: This script requires macOS." >&2
+  exit 1
+fi
+for tool in flutter dart mvn java codesign hdiutil; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ERROR: Required build tool not found on PATH: $tool" >&2
+    exit 1
+  fi
+done
 
 echo "==> Building Automation Studio for macOS..."
 echo "    Project root: $PROJECT_ROOT"
@@ -127,8 +140,20 @@ codesign --force --sign "$APP_CODESIGN_IDENTITY" \
 
 echo "==> Verifying bundle..."
 codesign --verify --deep --strict "$FLUTTER_OUTPUT_DIR"
-"$MACOS_DIR/automation_studio_cli" --version >/dev/null 2>&1 || {
-  echo "ERROR: CLI binary failed to launch inside bundle" >&2
+# Check from outside the repository, without a runner-path override.
+VERIFY_DIR="$(mktemp -d)"
+trap 'rm -rf "$VERIFY_DIR"' EXIT
+cmp "$RUNNER_JAR" "$TOOLS_DIR/groovy-runner-0.1.0.jar"
+printf '%s\n' "assert 1 + 1 == 2" > "$VERIFY_DIR/smoke.groovy"
+printf '%s\n' '{"name":"Installer smoke test"}' > "$VERIFY_DIR/project.json"
+(
+  cd "$VERIFY_DIR"
+  unset AUTOMATION_STUDIO_RUNNER_JAR
+  java -jar "$TOOLS_DIR/groovy-runner-0.1.0.jar" --script smoke.groovy
+  "$MACOS_DIR/automation_studio_cli" --version
+  "$MACOS_DIR/automation_studio_cli" run "$VERIFY_DIR/smoke.groovy"
+) || {
+  echo "ERROR: Bundled runner or CLI failed verification" >&2
   exit 1
 }
 
@@ -156,6 +181,7 @@ hdiutil create \
   -ov \
   -o "$DMG_PATH"
 
+hdiutil verify "$DMG_PATH"
 rm -rf "$DMG_STAGING"
 
 echo ""

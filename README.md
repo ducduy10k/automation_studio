@@ -45,13 +45,32 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/DEVELOPMENT_STATUS.md](docs/DEV
 - Dart SDK >= 3.5.0
 - Chrome or Chromium (for Web Automation)
 - Node.js (for Appium Server)
+- JDK 17+ and Maven 3.9+ (for the Groovy test runner)
 
 ### Run the app
 
 ```bash
 flutter pub get
+(cd tools/groovy-runner && mvn clean package)
 flutter run -d linux    # or windows / macos
 ```
+
+macOS builds bundle the runner JAR automatically, including `flutter run` and
+`flutter build macos`. Build the JAR first, or set
+`AUTOMATION_STUDIO_RUNNER_JAR` to an existing JAR's absolute path before building.
+
+### Build the macOS installer
+
+Run `./scripts/build_macos.sh` from this repository, or invoke the script by its
+absolute path from any directory. It builds the Groovy runner, release app and
+headless CLI, bundles them, signs and checks the app, and creates
+`build/macos/Automation Studio.dmg`. Open the DMG and drag `automation_studio.app`
+to Applications, replacing the previous version after quitting it.
+
+The installed app includes its runner and Flutter/Dart runtime. Java 17+ remains
+required on the test machine; mobile execution also needs Appium, the platform
+driver and a configured device. Test projects and profiles remain separate user
+data and are not embedded in the installer.
 
 ### Run tests
 

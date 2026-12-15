@@ -82,7 +82,8 @@ class GroovyRunnerPaths {
   /// 2. Inside [projectPath] at `tools/groovy-runner/target/groovy-runner-0.1.0.jar`
   ///    (allows projects to bundle their own runner).
   /// 3. Walking up from [projectPath] looking for the Automation Studio repo root.
-  /// 4. Walking up from the current working directory looking for the repo root.
+  /// 4. Walking up from the current working directory and executable directory
+  ///    looking for the repo root (including locally built desktop apps).
   /// 5. A few common fallback locations.
   static Future<String?> findRunnerJar(String projectPath) async {
     const jarName = 'groovy-runner-0.1.0.jar';
@@ -112,6 +113,7 @@ class GroovyRunnerPaths {
     final searchRoots = <String>{
       projectPath,
       Directory.current.path,
+      p.dirname(Platform.resolvedExecutable),
     };
 
     for (final root in searchRoots) {
